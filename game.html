@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boston Aisle Gauntlet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --cream:#FBF6EE; --paper:#FFFDF8; --leaf:#2F5D3A; --leaf-pale:#DCE7D6; --ink:#1F3A26; --ink-soft:#4E6455;
+  --tomato:#E0533D; --tomato-ink:#B23A27;
+  --bg:transparent; --panel:var(--paper); --muted:var(--ink-soft); --line:#C9D6C4;
+  --good:var(--leaf); --good-bg:#E6EFE1; --bad:var(--tomato-ink); --bad-bg:#FBE7E2; --focus:var(--tomato);
+  --display:"IBM Plex Mono","Courier New",monospace;
+  --body:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --cream:#15201A; --paper:#1D2A22; --leaf:#7FB38A; --leaf-pale:#2E4034; --ink:#EEF2EA; --ink-soft:#A9B8AC;
+    --tomato:#EF6A55; --tomato-ink:#F2836F; --line:#3A4D40; --good-bg:#22382A; --bad-bg:#3A231E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --cream:#15201A; --paper:#1D2A22; --leaf:#7FB38A; --leaf-pale:#2E4034; --ink:#EEF2EA; --ink-soft:#A9B8AC;
+  --tomato:#EF6A55; --tomato-ink:#F2836F; --line:#3A4D40; --good-bg:#22382A; --bad-bg:#3A231E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* the whole game is one long receipt */
+.wrap{
+  max-width:600px;margin:0 auto;padding:40px 26px 52px;background:var(--paper);
+  --t:9px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(2*var(--t)) 51% repeat-x,
+               conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(2*var(--t)) 51% repeat-x;
+          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(2*var(--t)) 51% repeat-x,
+               conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(2*var(--t)) 51% repeat-x;
+}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:500;letter-spacing:-.01em;line-height:1.1}
+.hero{text-align:center;padding-bottom:18px;border-bottom:1.5px dashed var(--ink)}
+.hero h1{font-size:clamp(26px,7vw,38px)}
+.hero p{color:var(--muted);margin:12px auto 0;max-width:44ch;font-size:16px}
+label.f{display:block;font-weight:500;font-size:15px;margin:18px 0 6px}
+.in{width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:6px;padding:11px 13px;font-size:17px}
+.in:focus{border-color:var(--leaf)}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pre{border:1.5px solid var(--line);background:var(--cream);border-radius:999px;padding:5px 13px;font-family:var(--display);font-size:15px}
+.pre[aria-pressed="true"]{background:var(--leaf);color:var(--paper);border-color:var(--leaf)}
+.money{position:relative;flex:1;min-width:110px}
+.money span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:var(--display);color:var(--muted)}
+.money .in{padding-left:28px;font-family:var(--display)}
+.err{color:var(--bad);font-weight:500;margin:10px 0 0}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--leaf);font-size:15px}
+.modes{display:grid;gap:0;border-top:1.5px dashed var(--ink);border-bottom:1.5px dashed var(--ink)}
+.mode{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;border-bottom:1px dotted var(--line);padding:13px 4px}
+.mode:last-child{border-bottom:0}
+.mode:hover b{color:var(--leaf)}
+.mode b{display:block;font-family:var(--display);font-size:19px;font-weight:500;line-height:1.2}
+.mode span{color:var(--muted);font-size:14px}
+.mode .best{font-family:var(--display);font-size:18px;white-space:nowrap}
+.mode.featured{background:var(--leaf);color:var(--paper);border-radius:8px;padding:14px 16px;margin:12px 0;border:0}
+.mode.featured:hover b{color:var(--paper)}
+.mode.featured span,.mode.featured .best{color:var(--paper)}
+.fine{color:var(--muted);font-size:13px;margin-top:18px;text-align:center}
+.area{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 12px;padding-bottom:12px;border-bottom:1.5px dashed var(--ink)}
+.area b{font-family:var(--display);font-size:22px;font-weight:500;line-height:1.15}
+.stores{margin:0 0 18px;padding:0}
+.mapfig{margin:0 0 6px}
+.map{display:block;width:100%;height:auto;max-height:360px}
+.mapfig.small .map{max-height:240px;margin:6px 0 10px}
+.map path{fill:var(--leaf-pale);stroke:var(--paper);stroke-width:2.5}
+.map .walk{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:10 8}
+.map .you circle{fill:var(--ink);stroke:var(--paper);stroke-width:4}
+.map .you text{font-family:var(--display);font-size:30px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:6px}
+.mapfig figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);font-family:var(--display)}
+.mapfig figcaption i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .map .tstop{fill:var(--paper);stroke:var(--ink);stroke-width:2.5}
+.mapfig figcaption i.sq{background:var(--paper);border:1.5px solid var(--ink);border-radius:0}
+.reveal{text-align:left;margin-top:16px}
+.mapfig.trip{margin:4px 0 0}
+.map.trip{max-height:none;aspect-ratio:auto;border:1.5px dashed var(--line);border-radius:6px;background:var(--cream)}
+.map.trip .route{fill:none;stroke:var(--tomato);stroke-linecap:round}
+.map.trip .home{fill:var(--ink-soft);stroke:var(--paper)}
+.map.trip .far{fill:var(--tomato);stroke:var(--paper)}
+.map.trip .lbl{font-family:var(--display);fill:var(--ink);paint-order:stroke;stroke:var(--paper)}
+.map.trip .lbl.far{fill:var(--tomato-ink);font-weight:500}
+.trek{text-align:center;margin:14px 0 4px}
+.map.cart .leg{stroke:var(--ink-soft);fill:none;opacity:.7}
+.map.cart .pin circle{fill:var(--ink);stroke:var(--paper)}
+.map.cart .pin .num{fill:var(--paper);text-anchor:middle;font-family:var(--display);font-weight:500}
+.map.cart .pin.right circle{fill:#3F9E57}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .map.cart .pin.right circle{fill:#7FB38A} }
+.map.cart .pin.dim{opacity:.4}
+.map.cart .pin.wrong circle{fill:var(--tomato)}
+
+.mapfig.trip + .opts{margin-top:12px}
+.opt .badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:14px;margin-right:8px;vertical-align:2px}
+.opt .walkt{font-family:var(--display);font-weight:500;color:var(--ink)}
+.trek-big{font-family:var(--display);font-weight:500;font-size:clamp(44px,13vw,64px);line-height:1;color:var(--tomato-ink)}
+.trek-sub{font-family:var(--display);font-size:17px;margin-top:6px}
+.trek-extra{color:var(--muted);font-size:15px;margin-top:4px}
+.reveal h3{font-size:22px;margin:0 0 8px}
+.mapfig figcaption i.ring{background:none;border:1.5px dashed var(--ink)}
+.stand{border-top:1.5px dashed var(--ink);border-bottom:1.5px dashed var(--ink);padding:12px 0;margin:12px 0 14px}
+.stand p{margin:0 0 8px;font-size:16px}.stand p:last-child{margin:0}
+.stand b{font-family:var(--display);font-weight:500}
+.stand .gap{color:var(--tomato-ink)}
+.st{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.st:last-child{border-bottom:0}
+.st .a{font-weight:500}.st .b{color:var(--muted);font-size:14px}
+.st .r{text-align:right;font-family:var(--display);font-size:16px;line-height:1.2;white-space:nowrap}
+.st .r small{display:block;font-size:13px;color:var(--muted)}
+.cheap{color:var(--good)!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-family:var(--display);font-size:15px}
+.top .kind{color:var(--muted)}
+.top .pts{font-size:24px;font-weight:500}
+.bar{display:flex;gap:4px;margin-bottom:18px}
+.bar i{flex:1;height:5px;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 8px)}
+.bar i.done{background:var(--ink)} .bar i.good{background:var(--good)} .bar i.bad{background:var(--tomato)}
+.card{border-top:1.5px dashed var(--ink);border-bottom:1.5px dashed var(--ink);padding:18px 0}
+.where{color:var(--muted);font-size:14px}
+.item{font-family:var(--display);font-weight:500;font-size:clamp(26px,7.5vw,36px);line-height:1.1;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;font-family:var(--display)}
+.chip.org{border-color:var(--good);color:var(--good)}
+.tag{background:var(--cream);color:var(--ink);border:1.5px dashed var(--ink);border-radius:4px;padding:10px 16px 12px;margin:18px 0 6px;text-align:center}
+.tag small{display:block;font-size:13px;color:var(--muted)}
+.tag .big{font-family:var(--display);font-weight:500;font-size:64px;line-height:1}
+.tag .big sup{font-size:.45em;vertical-align:.8em;margin-right:2px}
+.tag.over{background:var(--tomato);color:#fff;border-color:var(--tomato)}
+.tag.over small{color:#fff}
+.slider{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.step{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font-family:var(--display);font-size:24px;line-height:1;flex:none}
+input[type=range]{flex:1;width:100%;height:40px;accent-color:var(--leaf);margin:0}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-family:var(--display);padding:0 56px}
+.go{display:block;width:100%;margin-top:16px;background:var(--leaf);color:var(--paper);border:0;border-radius:999px;padding:14px;font-family:var(--body);font-weight:500;font-size:18px}
+.go:hover{background:var(--ink)}
+.go.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.go.alt:hover{background:var(--cream)}
+.go.yel{background:var(--tomato);color:#fff}
+.go.yel:hover{background:var(--tomato-ink)}
+.go:disabled{opacity:.5;cursor:default}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{text-align:left;background:var(--cream);border:1.5px dashed var(--line);border-radius:6px;padding:12px 14px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .n{font-family:var(--display);font-weight:500;font-size:20px;line-height:1.2}
+.opt .s{color:var(--muted);font-size:14px}
+.opt .v{font-family:var(--display);font-weight:500;font-size:22px;float:right;line-height:1}
+.opt.right{border-style:solid;border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-style:solid;border-color:var(--tomato);background:var(--bad-bg)}
+.opt.dim{opacity:.7}
+.opt:disabled{cursor:default}
+.res{margin-top:16px;padding:14px 0 0;border-top:1.5px dashed var(--ink)}
+.res h3{font-size:22px;margin-bottom:6px}
+.res.good h3{color:var(--good)} .res.bad h3{color:var(--bad)}
+.res p{margin:4px 0}
+.tagrow{display:flex;gap:10px;margin:10px 0}
+.tagrow .tag{flex:1;margin:0}
+.tagrow .tag .big{font-size:36px}
+.tagrow .you{background:transparent}
+.end{text-align:center}
+.end .score{font-family:var(--display);font-weight:500;font-size:clamp(64px,20vw,104px);line-height:.95;margin-top:10px}
+.end .score small{font-size:.3em;color:var(--muted)}
+.end h2{font-size:28px;margin:12px 0 6px}
+.recap{margin:16px 0;display:grid;gap:0;text-align:left;border-top:1.5px dashed var(--ink);border-bottom:1.5px dashed var(--ink);padding:8px 0}
+.recap div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:4px 0}
+.recap div span:last-child{font-family:var(--display)}
+.rec h2{font-size:clamp(26px,7vw,34px);margin:4px 0 6px}
+.rec ul,.rec ol{padding-left:22px;margin:8px 0}
+.rec li{margin:6px 0}
+.rec .ing{list-style:none;padding:0}
+.rec .ing li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding:6px 0}
+.rec .ing li span:last-child{font-family:var(--display);white-space:nowrap}
+.rec h3{font-size:19px;margin:18px 0 4px}
+.status{color:var(--muted);font-weight:500;margin:14px 0}
+@media (max-width:480px){ .wrap{padding:34px 16px 46px} .ends{padding:0 54px} }
+@media (prefers-reduced-motion:no-preference){
+  .tag .big.pop{animation:pop .28s ease-out}
+  @keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const D = {"stores":[{"n":"Stop and Shop Boston Landing","chain":"Stop & Shop","hood":"Allston","lat":42.35684,"lng":-71.14067,"total":88.3},{"n":"Star Market Allston","chain":"Star Market","hood":"Allston","lat":42.35221,"lng":-71.12346,"total":92.46},{"n":"Star Market Fenway","chain":"Star Market","hood":"Fenway","lat":42.34357,"lng":-71.09987,"total":92.96},{"n":"Whole Foods Brighton","chain":"Whole Foods","hood":"Brighton","lat":42.34247,"lng":-71.14045,"total":122.71},{"n":"Dorchester stop & shop","chain":"Stop & Shop","hood":"Dorchester","lat":42.30968,"lng":-71.08241,"total":83.42},{"n":"Roslindale stop & shop","chain":"Stop & Shop","hood":"Roslindale","lat":42.27466,"lng":-71.11624,"total":82.91},{"n":"Hyde Park stop & shop","chain":"Stop & Shop","hood":"Hyde Park","lat":42.24129,"lng":-71.1262,"total":84.41},{"n":"West Roxbury Star Market","chain":"Star Market","hood":"West Roxbury","lat":42.27753,"lng":-71.16324,"total":89.94},{"n":"Stop & Shop Back Bay","chain":"Stop & Shop","hood":"Back Bay","lat":42.33369,"lng":-71.10359,"total":95.76},{"n":"Whole Foods Back Bay","chain":"Whole Foods","hood":"Back Bay","lat":42.34348,"lng":-71.08671,"total":130.4},{"n":"Dorchester Star Market","chain":"Star Market","hood":"Dorchester","lat":42.27241,"lng":-71.06992,"total":91.04},{"n":"West Roxbury TJS","chain":"Trader Joe’s","hood":"West Roxbury","lat":42.28186,"lng":-71.15794,"total":100.43},{"n":"Seaport TJs","chain":"Trader Joe’s","hood":"Seaport","lat":42.35129,"lng":-71.04661,"total":100.43},{"n":"Star Market Back Bay","chain":"Star Market","hood":"Back Bay","lat":42.34831,"lng":-71.07954,"total":108.15},{"n":"Trader Joes BackBay","chain":"Trader Joe’s","hood":"Back Bay","lat":42.35089,"lng":-71.07423,"total":84.91},{"n":"Whole Foods Beacon Hill","chain":"Whole Foods","hood":"Beacon Hill","lat":42.36125,"lng":-71.06626,"total":112.69},{"n":"JP Stop and Shop","chain":"Stop & Shop","hood":"Jamaica Plain","lat":42.32297,"lng":-71.10294,"total":91.54},{"n":"Southie Stop and Shop","chain":"Stop & Shop","hood":"South Boston","lat":42.33554,"lng":-71.03687,"total":99.63},{"n":"West End Starmarket","chain":"Star Market","hood":"West End","lat":42.3665,"lng":-71.06109,"total":97.62},{"n":"Charlestown Wholefoods","chain":"Whole Foods","hood":"Charlestown","lat":42.37497,"lng":-71.06563,"total":118.46},{"n":"Chinatown Wholefoods","chain":"Whole Foods","hood":"Chinatown","lat":42.34508,"lng":-71.06369,"total":113.68},{"n":"JP Wholefoods","chain":"Whole Foods","hood":"Jamaica Plain","lat":42.32129,"lng":-71.11038,"total":116.81}],"items":[{"s":0,"id":"spinach","item":"Baby spinach","size":"10 oz","sz":10.0,"unit":"oz","brand":"Dole","organic":false,"price":4.99},{"s":0,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":0,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":0,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.79},{"s":0,"id":"onion","item":"Yellow onions","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":0,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":0,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.29},{"s":0,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":3.29},{"s":0,"id":"oat","item":"Quick oats","size":"1 lb","sz":16.0,"unit":"oz","brand":"Bob's Red Mill","organic":false,"price":4.29},{"s":0,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":0,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.59},{"s":0,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":2.89},{"s":0,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":0,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":2.59},{"s":0,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":1,"id":"spinach","item":"Baby spinach","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":1,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":1,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.49},{"s":1,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":1,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":1,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":1,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.49},{"s":1,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":1,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":1,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":1,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.0},{"s":1,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":1,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Hood","organic":false,"price":2.29},{"s":1,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":1,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.39},{"s":1,"id":"drum","item":"Chicken drumsticks","size":"28 oz","sz":28.0,"unit":"oz","brand":null,"organic":false,"price":5.23},{"s":1,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":2.99},{"s":1,"id":"fish","item":"Breaded pollock fish sticks","size":"24.5 oz","sz":24.5,"unit":"oz","brand":"Gorton's","organic":false,"price":10.99},{"s":1,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":"Blue Diamond","organic":false,"price":7.49},{"s":2,"id":"spinach","item":"Baby spinach","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":2,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":2,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.49},{"s":2,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":2,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":2,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":2,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.49},{"s":2,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":2,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":2,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":2,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.0},{"s":2,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":2,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Hood","organic":false,"price":2.29},{"s":2,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":2,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.39},{"s":2,"id":"drum","item":"Chicken drumsticks","size":"28 oz","sz":28.0,"unit":"oz","brand":null,"organic":false,"price":5.23},{"s":2,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":3.49},{"s":2,"id":"fish","item":"Breaded pollock fish sticks","size":"24.5 oz","sz":24.5,"unit":"oz","brand":"Gorton's","organic":false,"price":10.99},{"s":2,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":"Blue Diamond","organic":false,"price":7.49},{"s":3,"id":"spinach","item":"Baby spinach","size":"5 oz","sz":5.0,"unit":"oz","brand":null,"organic":true,"price":3.59},{"s":3,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":true,"price":3.29},{"s":3,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":true,"price":2.69},{"s":3,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":true,"price":4.49},{"s":3,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":true,"price":6.49},{"s":3,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":true,"price":3.79},{"s":3,"id":"bread","item":"Whole wheat bread","size":"20 oz","sz":20.0,"unit":"oz","brand":null,"organic":true,"price":3.19},{"s":3,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":true,"price":1.89},{"s":3,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":"Andrew & Everett","organic":false,"price":9.99},{"s":3,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":true,"price":2.99},{"s":3,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":3,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.79},{"s":3,"id":"drum","item":"Chicken drumsticks","size":"1 lb","sz":16.0,"unit":"oz","brand":"Bell & Evans","organic":false,"price":3.49},{"s":3,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":3.49},{"s":3,"id":"fish","item":"Breaded pollock fish sticks","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":9.99},{"s":3,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":4,"id":"spinach","item":"Baby spinach","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":4,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":4,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":4,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.79},{"s":4,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":4,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":4,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.29},{"s":4,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":3.29},{"s":4,"id":"oat","item":"Quick oats","size":"42 oz","sz":42.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":4,"id":"rice","item":"White rice","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":4,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":4,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.59},{"s":4,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Garelick Farms","organic":false,"price":2.29},{"s":4,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":4,"id":"drum","item":"Chicken drumsticks","size":"24 oz","sz":24.0,"unit":"oz","brand":"Perdue","organic":false,"price":3.74},{"s":4,"id":"fish","item":"Breaded pollock fish sticks","size":"24.6 oz","sz":24.6,"unit":"oz","brand":"van de kamp's","organic":false,"price":6.99},{"s":4,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":5,"id":"spinach","item":"Baby spinach","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":5,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":5,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":5,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.79},{"s":5,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":5,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":5,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.29},{"s":5,"id":"bread","item":"Whole wheat bread","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":5,"id":"oat","item":"Quick oats","size":"42 oz","sz":42.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":5,"id":"rice","item":"White rice","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":5,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":5,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.59},{"s":5,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Garelick Farms","organic":false,"price":2.29},{"s":5,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":5,"id":"drum","item":"Chicken drumsticks","size":"24 oz","sz":24.0,"unit":"oz","brand":"Perdue","organic":false,"price":3.74},{"s":5,"id":"fish","item":"Breaded pollock fish sticks","size":"24.6 oz","sz":24.6,"unit":"oz","brand":"van de kamps","organic":false,"price":6.99},{"s":5,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":6,"id":"spinach","item":"Baby spinach","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":6,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":6,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":6,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.79},{"s":6,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":6,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":6,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.29},{"s":6,"id":"bread","item":"Whole wheat bread","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":6,"id":"oat","item":"Quick oats","size":"42 oz","sz":42.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":6,"id":"rice","item":"White rice","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":6,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":6,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.59},{"s":6,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Garelick Farms","organic":false,"price":2.29},{"s":6,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":6,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":6.99},{"s":6,"id":"drum","item":"Chicken drumsticks","size":"24 oz","sz":24.0,"unit":"oz","brand":"perdue","organic":false,"price":3.74},{"s":6,"id":"fish","item":"Breaded pollock fish sticks","size":"24.6 oz","sz":24.6,"unit":"oz","brand":"van de kamp's","organic":false,"price":6.99},{"s":6,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":7,"id":"spinach","item":"Baby spinach","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":7,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":7,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.49},{"s":7,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":7,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":7,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":7,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.49},{"s":7,"id":"bread","item":"Whole wheat bread","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":7,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":7,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":7,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":7,"id":"cheese","item":"American cheese, sliced","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":7,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"hood","organic":false,"price":2.29},{"s":7,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":7,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.39},{"s":7,"id":"drum","item":"Chicken drumsticks","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":7,"id":"fish","item":"Breaded pollock fish sticks","size":"24.6 oz","sz":24.6,"unit":"oz","brand":"van de kamp's","organic":false,"price":8.99},{"s":7,"id":"almond","item":"Almonds, untoasted","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":8,"id":"spinach","item":"Baby spinach","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":8,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":8,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":8,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":"Fresh from Start","organic":false,"price":3.69},{"s":8,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.49},{"s":8,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.29},{"s":8,"id":"bread","item":"Whole wheat bread","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":8,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":5.19},{"s":8,"id":"rice","item":"White rice","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":8,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.89},{"s":8,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.59},{"s":8,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Hood","organic":false,"price":2.39},{"s":8,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":8,"id":"meat","item":"Ground beef 85/15","size":"20.64 oz","sz":20.64,"unit":"oz","brand":null,"organic":false,"price":9.02},{"s":8,"id":"fish","item":"Breaded pollock fish sticks","size":"24 oz","sz":24.0,"unit":"oz","brand":"Van de Kampa","organic":false,"price":6.99},{"s":8,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":9,"id":"spinach","item":"Baby spinach","size":"5 oz","sz":5.0,"unit":"oz","brand":null,"organic":true,"price":3.19},{"s":9,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":true,"price":2.99},{"s":9,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":9,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":true,"price":6.99},{"s":9,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":"Apple and Eve","organic":false,"price":6.49},{"s":9,"id":"bread","item":"Whole wheat bread","size":"22 oz","sz":22.0,"unit":"oz","brand":null,"organic":false,"price":5.49},{"s":9,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":4.49},{"s":9,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":9,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":"Organic Valley","organic":true,"price":9.49},{"s":9,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":4.79},{"s":9,"id":"fish","item":"Breaded pollock fish sticks","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":9.99},{"s":9,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":10,"id":"spinach","item":"Baby spinach","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":10,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":10,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.49},{"s":10,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":10,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":10,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":5.97},{"s":10,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.49},{"s":10,"id":"bread","item":"Whole wheat bread","size":"20 oz","sz":20.0,"unit":"oz","brand":"nature's own","organic":false,"price":4.59},{"s":10,"id":"oat","item":"Quick oats","size":"42 oz","sz":42.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":10,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":10,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":10,"id":"cheese","item":"American cheese, sliced","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":10,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Hood","organic":false,"price":2.29},{"s":10,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":10,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":10,"id":"drum","item":"Chicken drumsticks","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":10,"id":"fish","item":"Breaded pollock fish sticks","size":"24.6 oz","sz":24.6,"unit":"oz","brand":"van de kamp's","organic":false,"price":8.99},{"s":10,"id":"almond","item":"Almonds, untoasted","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":11,"id":"spinach","item":"Baby spinach","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":11,"id":"carrot","item":"Carrots","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":11,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":11,"id":"bread","item":"Whole wheat bread","size":"22 oz","sz":22.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":11,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":11,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":11,"id":"cheese","item":"American cheese, sliced","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":11,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":1.99},{"s":11,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":11,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":7.49},{"s":11,"id":"fish","item":"Breaded pollock fish sticks","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":11,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":5.49},{"s":12,"id":"spinach","item":"Baby spinach","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":12,"id":"carrot","item":"Carrots","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":12,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":12,"id":"bread","item":"Whole wheat bread","size":"22 oz","sz":22.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":12,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":12,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":12,"id":"cheese","item":"American cheese, sliced","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":12,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":1.99},{"s":12,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":12,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":7.49},{"s":12,"id":"fish","item":"Breaded pollock fish sticks","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":12,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":5.49},{"s":13,"id":"spinach","item":"Baby spinach","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":13,"id":"carrot","item":"Carrots","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":true,"price":2.99},{"s":13,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":"Goya","organic":false,"price":2.49},{"s":13,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":13,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":13,"id":"apple","item":"Gala apples","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":13,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.49},{"s":13,"id":"bread","item":"Whole wheat bread","size":"20 oz","sz":20.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":13,"id":"oat","item":"Quick oats","size":"25 oz","sz":25.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":13,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":13,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":13,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":13,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":7.49},{"s":13,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":9.31},{"s":13,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":2.99},{"s":13,"id":"fish","item":"Breaded pollock fish sticks","size":"24.5 oz","sz":24.5,"unit":"oz","brand":"Gorton’s","organic":false,"price":10.99},{"s":13,"id":"almond","item":"Almonds, untoasted","size":"8 oz","sz":8.0,"unit":"oz","brand":"Eva’s","organic":false,"price":5.49},{"s":14,"id":"spinach","item":"Baby spinach","size":"6 oz","sz":6.0,"unit":"oz","brand":null,"organic":false,"price":2.29},{"s":14,"id":"carrot","item":"Carrots","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":14,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":14,"id":"onion","item":"Yellow onions","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":14,"id":"apple","item":"Gala apples","size":"4 lb","sz":64.0,"unit":"oz","brand":null,"organic":false,"price":4.49},{"s":14,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":14,"id":"bread","item":"Whole wheat bread","size":"22 oz","sz":22.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":14,"id":"oat","item":"Quick oats","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":14,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":14,"id":"cheese","item":"American cheese, sliced","size":"8 oz","sz":8.0,"unit":"oz","brand":null,"organic":true,"price":3.49},{"s":14,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":14,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":7.49},{"s":14,"id":"fish","item":"Breaded pollock fish sticks","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":14,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":5.49},{"s":14,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":1.99},{"s":15,"id":"spinach","item":"Baby spinach","size":"5 oz","sz":5.0,"unit":"oz","brand":null,"organic":false,"price":3.19},{"s":15,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":true,"price":3.29},{"s":15,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":4.49},{"s":15,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":"a gurda produce company","organic":false,"price":5.99},{"s":15,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":15,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":3.79},{"s":15,"id":"bread","item":"Whole wheat bread","size":"20 oz","sz":20.0,"unit":"oz","brand":null,"organic":false,"price":5.49},{"s":15,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":15,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":5.79},{"s":15,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.19},{"s":15,"id":"milk","item":"1% milk","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":true,"price":4.39},{"s":15,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":15,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":15,"id":"fish","item":"Breaded pollock fish sticks","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":9.99},{"s":15,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":16,"id":"spinach","item":"Baby spinach","size":"11 oz","sz":11.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":16,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":16,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":"Goya","organic":false,"price":1.99},{"s":16,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.79},{"s":16,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":16,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":16,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":"Snapple","organic":false,"price":2.99},{"s":16,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":16,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":"Quaker Oats","organic":false,"price":4.49},{"s":16,"id":"rice","item":"White rice","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":16,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":16,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.59},{"s":16,"id":"milk","item":"1% milk","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":"Garelick Farms","organic":false,"price":3.79},{"s":16,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":16,"id":"drum","item":"Chicken drumsticks","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":7.45},{"s":16,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":2.99},{"s":16,"id":"fish","item":"Breaded pollock fish sticks","size":"18.88 oz","sz":18.88,"unit":"oz","brand":"Gorton's","organic":false,"price":8.59},{"s":16,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":17,"id":"spinach","item":"Baby spinach","size":"11 oz","sz":11.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":17,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":17,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":17,"id":"potato","item":"Russet potatoes","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":5.99},{"s":17,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.49},{"s":17,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":6.99},{"s":17,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.29},{"s":17,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":17,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":"Quaker Oats","organic":false,"price":4.49},{"s":17,"id":"rice","item":"White rice","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":17,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":0.99},{"s":17,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":"Kraft Singles","organic":false,"price":5.79},{"s":17,"id":"milk","item":"1% milk","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":"Garelick Farms","organic":false,"price":3.79},{"s":17,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":17,"id":"drum","item":"Chicken drumsticks","size":"4 lb","sz":64.0,"unit":"oz","brand":null,"organic":false,"price":5.81},{"s":17,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":null,"organic":false,"price":3.49},{"s":17,"id":"fish","item":"Breaded pollock fish sticks","size":"18.88 oz","sz":18.88,"unit":"oz","brand":"Gordon's","organic":false,"price":8.59},{"s":17,"id":"almond","item":"Almonds, untoasted","size":"12 oz","sz":12.0,"unit":"oz","brand":null,"organic":false,"price":7.99},{"s":18,"id":"spinach","item":"Baby spinach","size":"11 oz","sz":11.0,"unit":"oz","brand":null,"organic":true,"price":5.99},{"s":18,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":true,"price":2.99},{"s":18,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.49},{"s":18,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":18,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":3.99},{"s":18,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":4.99},{"s":18,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":2.49},{"s":18,"id":"bread","item":"Whole wheat bread","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":18,"id":"oat","item":"Quick oats","size":"11.3 oz","sz":11.3,"unit":"oz","brand":"Natures Farm","organic":false,"price":5.99},{"s":18,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":2.49},{"s":18,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.29},{"s":18,"id":"cheese","item":"American cheese, sliced","size":"1 lb","sz":16.0,"unit":"oz","brand":"Kraft Singles","organic":false,"price":6.99},{"s":18,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":"Hood","organic":false,"price":2.29},{"s":18,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":"Land O Lakes","organic":false,"price":5.99},{"s":18,"id":"meat","item":"Ground beef 85/15","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":14.97},{"s":18,"id":"drum","item":"Chicken drumsticks","size":"72 oz","sz":72.0,"unit":"oz","brand":null,"organic":false,"price":8.96},{"s":18,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":"Nellies","organic":false,"price":6.99},{"s":18,"id":"fish","item":"Breaded pollock fish sticks","size":"1 lb","sz":16.0,"unit":"oz","brand":"Gorton's","organic":false,"price":7.99},{"s":18,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":"Blue Diamond","organic":false,"price":7.49},{"s":19,"id":"spinach","item":"Baby spinach","size":"5 oz","sz":5.0,"unit":"oz","brand":"Organic Girl","organic":true,"price":3.19},{"s":19,"id":"carrot","item":"Carrots","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":19,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.69},{"s":19,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":true,"price":5.99},{"s":19,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":7.47},{"s":19,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":true,"price":6.99},{"s":19,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":3.79},{"s":19,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":2.99},{"s":19,"id":"oat","item":"Quick oats","size":"1 lb","sz":16.0,"unit":"oz","brand":"Mcann's","organic":false,"price":4.49},{"s":19,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":5.79},{"s":19,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.89},{"s":19,"id":"cheese","item":"American cheese, sliced","size":"8 oz","sz":8.0,"unit":"oz","brand":"Horizon Organic","organic":true,"price":5.99},{"s":19,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":19,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":"Land O Lakes","organic":false,"price":3.99},{"s":19,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":9.49},{"s":19,"id":"drum","item":"Chicken drumsticks","size":"1 lb","sz":16.0,"unit":"oz","brand":"Bell and Evans","organic":false,"price":4.99},{"s":19,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":"Pete & Gary's","organic":false,"price":3.49},{"s":19,"id":"fish","item":"Breaded pollock fish sticks","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":7.49},{"s":19,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":20,"id":"spinach","item":"Baby spinach","size":"5 oz","sz":5.0,"unit":"oz","brand":"Organic Girl","organic":true,"price":3.19},{"s":20,"id":"carrot","item":"Carrots","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":true,"price":3.29},{"s":20,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.69},{"s":20,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":true,"price":4.49},{"s":20,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":true,"price":6.99},{"s":20,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":3.79},{"s":20,"id":"bread","item":"Whole wheat bread","size":"20 oz","sz":20.0,"unit":"oz","brand":null,"organic":false,"price":2.79},{"s":20,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":4.49},{"s":20,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":5.79},{"s":20,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.19},{"s":20,"id":"cheese","item":"American cheese, sliced","size":"8 oz","sz":8.0,"unit":"oz","brand":"Horizon Organic","organic":true,"price":5.99},{"s":20,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":20,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":"Land O Lakes","organic":false,"price":3.99},{"s":20,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.79},{"s":20,"id":"drum","item":"Chicken drumsticks","size":"1 lb","sz":16.0,"unit":"oz","brand":"Bell and Evans","organic":false,"price":3.99},{"s":20,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":"Pete & Gary's","organic":false,"price":3.49},{"s":20,"id":"fish","item":"Breaded pollock fish sticks","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":9.99},{"s":20,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":20,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":"a gurda produce company","organic":false,"price":5.99},{"s":21,"id":"spinach","item":"Baby spinach","size":"5 oz","sz":5.0,"unit":"oz","brand":"Organic Girl","organic":true,"price":4.79},{"s":21,"id":"carrot","item":"Carrots","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.79},{"s":21,"id":"beans","item":"Black beans (dry)","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":2.69},{"s":21,"id":"potato","item":"Russet potatoes","size":"5 lb","sz":80.0,"unit":"oz","brand":null,"organic":true,"price":4.49},{"s":21,"id":"apple","item":"Gala apples","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":true,"price":6.49},{"s":21,"id":"juice","item":"Apple juice","size":"64 fl oz","sz":64.0,"unit":"fl oz","brand":null,"organic":false,"price":3.79},{"s":21,"id":"bread","item":"Whole wheat bread","size":"24 oz","sz":24.0,"unit":"oz","brand":null,"organic":false,"price":2.79},{"s":21,"id":"oat","item":"Quick oats","size":"18 oz","sz":18.0,"unit":"oz","brand":null,"organic":false,"price":4.49},{"s":21,"id":"rice","item":"White rice","size":"2 lb","sz":32.0,"unit":"oz","brand":null,"organic":false,"price":5.79},{"s":21,"id":"spag","item":"Spaghetti","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":1.19},{"s":21,"id":"cheese","item":"American cheese, sliced","size":"8 oz","sz":8.0,"unit":"oz","brand":"Horizon Organic","organic":true,"price":5.99},{"s":21,"id":"milk","item":"1% milk","size":"32 fl oz","sz":32.0,"unit":"fl oz","brand":null,"organic":false,"price":2.99},{"s":21,"id":"butter","item":"Butter","size":"1 lb","sz":16.0,"unit":"oz","brand":"Land O Lakes","organic":false,"price":3.99},{"s":21,"id":"meat","item":"Ground beef 85/15","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":9.49},{"s":21,"id":"drum","item":"Chicken drumsticks","size":"1 lb","sz":16.0,"unit":"oz","brand":"Bell and Evans","organic":false,"price":3.99},{"s":21,"id":"egg","item":"Eggs","size":"12 count","sz":12.0,"unit":"count","brand":"Pete & Gary's","organic":false,"price":3.49},{"s":21,"id":"fish","item":"Breaded pollock fish sticks","size":"2 lb","sz":32.0,"unit":"oz","brand":"Trident","organic":false,"price":9.99},{"s":21,"id":"almond","item":"Almonds, untoasted","size":"1 lb","sz":16.0,"unit":"oz","brand":null,"organic":false,"price":8.99},{"s":21,"id":"onion","item":"Yellow onions","size":"3 lb","sz":48.0,"unit":"oz","brand":null,"organic":false,"price":5.99}],"map":{"paths":["M292,225L293,228L319,226L320,241L317,243L315,275L330,289L344,291L344,294L331,294L314,282L303,278L303,282L287,280L285,291L288,291L285,295L287,297L279,303L271,305L243,327L236,322L224,320L227,312L233,314L234,311L231,310L232,304L221,301L208,301L208,293L216,293L212,289L208,288L209,277L211,278L213,272L216,273L222,264L232,264L238,247L228,244L229,241L225,240L226,234L244,231L243,222L255,213L262,203L265,179L270,176L276,179L280,196L291,202L283,213L292,218L292,225Z","M611,448L618,451L624,458L650,475L652,476L648,480L667,488L668,506L649,526L642,528L621,508L614,507L614,510L626,525L625,533L621,535L618,532L608,541L603,555L602,557L599,552L600,538L594,536L593,544L581,541L580,549L602,558L594,575L570,556L575,529L569,526L567,526L565,531L559,530L558,535L564,536L566,540L561,542L550,533L554,530L550,524L540,518L536,521L538,524L535,527L531,522L528,522L531,529L528,532L530,535L529,538L527,536L520,543L522,545L517,551L510,549L507,538L500,531L496,538L494,537L504,514L487,507L489,503L479,500L479,502L474,499L478,479L484,476L484,473L479,473L479,464L487,464L488,466L508,461L518,462L524,437L537,410L550,413L582,471L582,461L585,460L590,465L591,458L596,450L601,455L611,448Z","M587,225L604,228L602,245L609,244L592,272L596,275L595,278L588,275L577,283L576,282L563,288L563,286L554,285L557,281L555,279L551,282L546,277L554,268L557,270L557,265L568,265L572,263L576,267L579,265L576,262L581,258L585,260L584,256L587,250L582,251L577,244L582,237L584,239L587,236L584,233L587,225Z","M538,321L548,324L547,328L555,335L551,346L553,376L541,400L550,413L537,410L525,435L522,430L519,432L518,428L520,428L515,419L510,422L508,420L514,417L508,408L502,407L503,402L496,394L492,398L490,395L485,398L481,394L472,403L465,398L466,394L461,390L463,387L457,370L454,373L450,368L438,378L436,375L436,372L469,335L475,341L486,337L488,341L502,336L503,338L511,330L515,332L522,322L519,321L519,319L527,321L528,317L538,321Z","M401,630L407,631L417,661L423,662L424,660L424,663L431,665L429,668L433,674L443,683L451,686L456,681L459,688L479,704L484,703L484,699L499,701L500,705L512,701L512,706L502,711L501,718L511,727L506,730L507,734L495,738L498,745L484,743L457,753L430,747L427,764L411,762L397,785L393,786L377,802L373,803L368,797L356,797L353,795L360,790L356,784L353,786L349,777L354,775L352,769L346,771L340,760L350,756L343,750L346,741L341,737L352,717L358,696L364,689L371,684L389,677L377,665L384,659L379,648L386,645L387,633L398,629L401,630Z","M560,266L558,262L560,254L564,255L562,247L565,241L564,238L561,240L558,236L560,229L567,235L575,231L577,233L587,222L580,219L585,219L586,217L580,216L582,209L575,206L572,208L572,205L566,203L557,210L555,205L563,199L584,195L592,200L598,226L587,225L584,233L587,236L584,239L582,237L577,244L582,251L587,250L584,256L585,260L581,258L576,262L579,265L576,267L572,263L560,266Z","M560,229L557,210L561,206L567,203L572,205L572,208L575,206L582,209L580,216L586,217L585,219L580,219L587,222L583,228L577,233L575,231L567,235L560,229Z","M355,642L343,630L337,635L339,637L335,642L326,637L319,639L317,636L309,634L313,615L330,579L328,576L325,586L294,614L292,612L298,604L274,600L280,593L289,594L295,591L284,580L283,567L270,584L265,582L263,585L253,586L249,578L241,589L236,573L224,568L239,544L258,507L291,454L300,448L308,454L320,448L334,404L338,403L344,406L349,421L349,418L357,425L356,426L371,432L371,435L394,434L389,452L376,473L383,479L381,482L390,499L389,504L394,508L393,511L398,513L397,515L400,512L403,517L400,522L398,536L403,543L409,543L407,552L387,563L380,574L393,592L391,602L402,617L381,617L365,636L355,642Z","M474,499L479,502L479,500L489,503L487,507L504,514L494,537L496,538L500,531L507,538L510,549L507,549L512,555L505,560L504,566L500,570L499,581L488,586L484,595L455,601L449,590L442,586L441,590L423,597L405,624L391,602L393,592L380,574L387,563L408,550L409,543L403,543L398,534L403,517L400,512L412,502L416,488L422,486L428,474L432,475L431,480L433,477L442,480L449,485L448,487L464,492L474,499Z","M397,515L398,513L393,511L394,508L389,504L390,499L381,484L383,479L376,473L388,454L392,441L394,442L401,421L410,406L431,409L445,417L452,404L448,401L454,391L472,403L481,394L485,398L490,395L492,398L496,394L503,402L502,407L508,408L514,417L508,420L510,422L515,419L520,428L518,428L519,432L522,430L525,435L518,462L508,461L488,466L487,464L479,464L479,473L484,473L484,476L478,479L474,499L464,492L448,487L449,485L442,480L433,477L431,480L432,475L428,474L422,486L416,488L412,502L397,515Z","M444,287L454,313L447,315L450,324L460,327L466,332L463,335L467,338L428,381L426,383L416,377L415,380L412,378L408,388L391,381L386,389L382,385L380,388L377,387L374,394L368,391L359,396L358,402L355,401L355,403L351,400L351,397L341,404L334,404L348,378L352,382L363,369L358,365L374,344L387,359L396,366L405,358L420,351L425,336L427,322L438,321L433,305L424,305L431,301L428,292L444,287Z","M296,200L308,199L315,203L318,211L319,225L293,228L292,218L283,213L292,200L296,200Z","M276,176L287,195L293,199L291,202L280,196L276,179L271,176L266,178L262,203L255,213L243,222L244,231L226,234L225,240L229,241L228,244L238,247L232,264L222,264L216,273L213,272L211,278L209,277L208,288L212,289L216,293L208,293L208,301L221,301L232,304L231,310L234,311L233,314L227,312L224,320L236,322L243,327L219,353L217,359L207,359L199,366L199,373L189,376L190,380L171,383L164,399L154,406L158,409L155,412L144,397L133,392L124,367L118,363L118,358L116,359L82,302L85,284L108,253L112,251L117,251L124,258L131,259L145,251L165,251L174,246L192,243L197,239L206,222L212,220L226,223L239,210L254,200L258,192L252,180L256,174L265,171L276,176Z","M462,329L450,325L447,315L471,306L474,315L462,329Z","M502,572L515,569L521,574L519,575L520,580L526,578L541,590L548,587L545,601L541,603L540,609L538,609L538,611L543,612L540,625L550,622L551,626L562,621L573,649L564,652L567,659L562,660L563,664L571,662L568,672L574,672L575,674L605,668L600,684L607,688L598,703L592,699L576,703L577,705L571,710L569,715L576,726L577,733L563,742L554,756L545,761L540,761L534,756L531,750L531,743L526,739L520,738L512,743L504,742L497,743L495,738L507,734L506,730L511,727L501,718L502,711L512,706L512,701L500,705L499,701L484,699L484,703L479,704L459,688L456,681L451,686L443,683L433,674L429,668L431,665L424,663L424,660L423,662L417,661L407,631L398,629L409,620L425,596L441,590L442,586L449,590L455,601L483,595L488,586L499,581L500,570L504,566L502,572Z","M251,580L253,586L263,585L265,582L270,584L248,602L213,642L205,645L207,649L205,652L199,652L198,657L202,657L198,660L197,663L193,662L197,674L219,703L222,713L221,723L216,731L214,733L209,730L183,759L199,777L196,795L184,803L183,808L187,811L185,814L184,815L174,810L149,827L97,771L96,767L84,760L83,753L90,744L82,726L82,713L73,707L70,701L60,704L55,710L48,710L49,699L44,694L20,680L17,672L67,610L88,629L86,623L89,618L94,616L92,605L95,602L93,598L102,594L100,588L103,587L106,593L108,592L103,578L113,588L146,607L154,603L169,603L175,609L191,599L202,597L226,602L235,602L244,597L241,589L249,578L251,580Z","M532,200L544,204L543,201L549,200L548,209L555,205L558,219L560,219L558,236L548,241L545,252L539,253L540,255L530,257L530,255L509,255L512,264L509,265L506,255L501,255L497,269L489,273L486,267L493,263L497,255L495,253L499,226L502,222L509,221L514,210L510,214L505,208L508,203L516,207L516,209L518,205L526,201L530,202L527,200L532,200Z","M554,253L559,252L560,254L558,262L560,266L557,265L557,270L554,268L549,273L542,269L537,276L532,290L521,290L512,270L498,274L497,271L489,273L497,269L501,255L506,255L509,265L512,264L509,255L530,255L530,257L540,255L539,253L545,252L547,244L554,253Z","M323,710L318,723L325,727L333,712L330,710L329,705L345,717L338,735L346,741L343,750L350,756L340,760L346,771L352,769L354,775L349,777L353,786L356,784L360,790L353,795L342,796L333,806L349,826L350,867L280,915L283,922L296,937L296,941L287,944L288,949L284,956L276,960L262,978L214,933L197,824L182,815L185,814L187,811L183,808L184,803L196,795L199,778L183,759L209,730L215,732L221,723L225,722L224,725L238,737L251,720L261,728L257,732L255,746L257,753L262,750L264,754L267,752L265,747L275,741L275,742L287,731L291,737L299,741L303,720L309,719L312,710L318,714L323,710Z","M549,273L546,277L551,282L555,279L557,281L554,285L563,286L563,288L570,289L583,297L571,321L552,332L547,328L548,324L533,319L540,290L533,289L535,282L542,269L549,273Z","M644,342L638,343L638,339L630,361L635,358L637,349L644,349L640,350L638,369L616,370L619,367L607,357L604,360L598,355L601,351L589,337L581,345L581,342L570,335L575,322L579,323L581,320L580,319L570,322L583,297L566,288L576,282L577,283L588,275L593,279L596,275L601,278L613,275L630,284L632,282L641,287L640,290L647,294L650,295L651,293L701,321L721,339L644,342Z","M487,270L490,274L497,271L498,274L512,270L521,290L536,289L535,291L540,290L540,293L533,319L528,317L527,321L519,319L519,321L522,322L515,332L511,330L503,338L502,336L488,341L486,337L475,341L469,335L466,338L463,335L466,332L462,329L474,315L471,306L454,313L444,286L450,285L448,284L451,281L486,267L487,270Z","M293,592L280,593L274,600L298,604L292,612L294,614L325,586L328,576L330,579L310,625L309,634L317,636L319,639L326,637L335,642L339,637L337,635L343,630L355,642L365,636L381,617L402,617L405,624L387,633L386,645L379,648L384,659L377,665L389,677L371,684L364,689L358,696L352,716L343,735L341,737L338,734L345,717L329,705L330,710L333,712L325,727L318,723L323,710L318,714L312,710L309,719L304,719L302,722L299,741L291,737L287,731L275,742L275,741L265,747L267,752L264,754L262,750L257,753L255,746L257,732L261,728L251,720L238,737L224,725L225,722L221,723L222,713L219,703L197,674L193,662L197,663L202,657L198,657L199,652L205,652L207,649L205,645L213,642L248,602L266,589L282,567L284,580L292,586L295,591L293,592Z","M580,322L575,322L570,335L581,342L581,345L589,337L601,351L598,355L604,360L607,357L619,367L616,370L638,369L640,350L644,349L675,348L676,351L676,348L690,348L693,350L738,348L755,362L763,374L764,381L755,384L746,394L744,392L734,411L699,400L692,402L689,406L686,405L676,419L663,426L644,427L637,424L622,424L603,428L610,431L609,445L606,447L611,448L601,455L596,450L591,458L590,465L585,460L582,461L582,471L570,447L541,400L553,376L551,346L555,335L552,332L577,319L580,319L580,322Z","M451,369L454,373L459,372L457,374L463,387L461,390L466,394L466,398L453,391L448,401L452,404L445,417L431,409L410,406L401,421L394,442L392,441L394,434L371,435L371,432L356,426L357,425L349,418L349,421L344,406L341,404L351,397L351,400L355,403L355,401L358,402L359,396L368,391L374,394L377,387L380,388L382,385L386,389L391,381L408,388L412,378L415,380L416,377L426,383L436,372L438,378L451,369Z","M558,236L564,255L553,252L547,244L558,236Z","M314,282L331,294L344,294L344,291L373,296L377,289L417,290L420,293L428,292L431,301L424,305L433,305L438,321L427,322L420,350L405,358L398,366L389,361L374,344L358,365L363,369L352,382L348,378L344,383L344,379L340,373L345,356L365,337L359,320L361,305L296,294L296,296L287,297L285,295L288,291L285,291L287,280L303,282L303,278L314,282Z","M521,54L523,60L508,86L505,85L501,95L511,102L513,100L526,106L598,117L599,115L603,123L601,138L586,135L583,139L596,141L600,144L601,166L593,183L589,186L575,183L551,196L549,192L549,195L546,196L548,200L543,201L544,197L533,197L522,183L501,179L487,137L466,132L465,125L471,122L496,74L500,79L505,66L510,65L521,54Z","M780,68L787,70L801,78L803,81L816,63L826,67L837,65L843,66L848,71L847,85L853,98L849,102L835,101L820,109L818,115L820,123L817,127L821,130L812,143L771,159L754,221L791,223L789,223L788,228L808,245L821,241L821,238L831,240L844,238L848,243L852,260L830,282L819,281L814,277L807,279L810,274L800,265L789,266L772,271L769,276L774,282L777,276L781,277L775,306L776,318L764,321L728,290L681,260L680,257L689,233L687,223L685,229L668,234L664,250L649,240L652,234L643,235L625,225L609,187L617,167L621,170L619,165L622,164L618,161L621,125L624,114L632,110L632,108L635,108L636,113L637,106L674,117L685,118L690,115L719,94L729,78L730,66L739,47L755,52L749,63L780,68Z","M551,527L554,530L550,533L561,542L566,540L564,536L558,535L559,530L565,531L567,526L575,529L570,556L594,575L601,558L602,561L618,566L616,598L619,608L643,623L648,630L650,642L637,658L641,662L636,668L631,664L634,666L631,675L630,695L615,711L607,709L598,703L607,688L600,684L605,668L575,674L574,672L568,672L571,662L563,664L562,660L567,659L564,652L573,649L562,621L551,626L550,622L540,625L543,612L538,611L538,609L540,609L541,603L545,601L548,587L541,590L526,578L520,580L519,575L521,574L515,569L502,573L505,560L512,555L507,549L517,551L522,545L520,543L527,536L529,538L530,535L528,532L531,529L528,522L531,522L535,527L538,524L536,521L540,518L551,527ZM961,437L946,469L936,501L922,505L916,515L900,521L892,522L893,518L907,509L915,495L922,479L927,456L940,441L935,435L936,434L940,438L952,432L964,418L967,410L975,408L983,410L983,416L973,423L961,437Z","M777,18L789,23L806,23L825,39L814,61L816,63L814,61L816,63L803,81L801,78L782,68L749,63L755,52L747,51L748,49L748,51L752,50L772,61L784,51L791,36L785,31L789,25L776,19L777,18ZM851,92L847,85L847,68L850,72L848,81L851,92Z","M928,267L937,266L949,272L958,268L976,283L986,303L983,307L986,334L981,332L975,333L970,329L965,316L958,309L939,295L939,287L923,276L927,273L921,268L928,267Z","M136,392L146,399L152,408L144,398L136,393L112,395L105,371L107,367L115,362L116,359L118,358L118,363L124,367L133,392L136,392Z","M190,380L191,382L183,385L181,387L183,389L158,409L153,407L164,399L172,382L190,380Z","M143,578L169,603L154,603L146,607L113,588L103,578L108,592L106,593L103,587L100,588L102,594L93,598L95,602L92,605L94,616L89,618L86,623L88,629L67,610L124,559L143,578Z","M224,568L236,573L244,597L231,603L202,597L191,599L179,606L196,595L224,568Z"],"w":1000,"h":994,"lon0":-71.195,"lat1":42.405,"c":0.7393961242371204,"k":5520.224571467225},"transit":{"t":[["Allston Street",42.3487,-71.13796],["Amory Street",42.35099,-71.11475],["Andrew",42.33015,-71.05765],["Airport",42.37426,-71.03039],["Aquarium",42.35978,-71.05165],["Arlington",42.3519,-71.07089],["Ashmont",42.28452,-71.06378],["Babcock Street",42.35162,-71.11992],["Back Bay",42.34735,-71.07573],["Back of the Hill",42.33014,-71.11131],["Blandford Street",42.34929,-71.10026],["Bowdoin",42.36136,-71.06204],["Boylston",42.35302,-71.06459],["Broadway",42.34262,-71.05697],["Packard's Corner",42.35197,-71.12503],["Brigham Circle",42.33423,-71.10461],["Boston University Central",42.35008,-71.10686],["Boston University East",42.34974,-71.10389],["Butler",42.27243,-71.06252],["Community College",42.37362,-71.06953],["Cedar Grove",42.27963,-71.06039],["Chestnut Hill Avenue",42.33817,-71.15316],["Charles/MGH",42.36117,-71.07063],["Chinatown",42.35255,-71.06275],["Chiswick Road",42.34081,-71.15071],["Cleveland Circle",42.33614,-71.14933],["Copley",42.34997,-71.07745],["Downtown Crossing",42.35552,-71.06023],["Fenwood Road",42.33371,-71.10573],["Fenway",42.3454,-71.10421],["Fields Corner",42.30009,-71.06167],["Forest Hills",42.30071,-71.11394],["Government Center",42.3597,-71.05921],["Griggs Street",42.34855,-71.13495],["Green Street",42.31052,-71.10741],["Haymarket",42.36302,-71.05829],["Harvard Avenue",42.35024,-71.13135],["Heath Street",42.32832,-71.11025],["Hynes Convention Center",42.34789,-71.0879],["Jackson Square",42.3231,-71.09983],["JFK/UMass",42.32068,-71.05239],["Kenmore",42.34895,-71.09517],["Boston College",42.34008,-71.16677],["Longwood Medical Area",42.33596,-71.10005],["Massachusetts Avenue",42.34151,-71.08342],["Mattapan",42.26762,-71.09249],["Museum of Fine Arts",42.33771,-71.09551],["Mission Park",42.3332,-71.10976],["Maverick",42.36912,-71.03953],["North Station",42.36558,-71.06129],["Northeastern University",42.3404,-71.08881],["Orient Heights",42.38687,-71.00474],["Park Street",42.35639,-71.06242],["Prudential",42.34557,-71.0817],["Roxbury Crossing",42.3314,-71.09545],["Ruggles",42.33638,-71.08896],["Riverway",42.33168,-71.11193],["Stony Brook",42.31706,-71.10425],["Suffolk Downs",42.3905,-70.99712],["Savin Hill",42.31129,-71.05333],["Saint Mary's Street",42.34597,-71.10735],["Shawmut",42.29313,-71.06574],["South Street",42.3396,-71.15766],["Science Park/West End",42.36666,-71.06767],["South Station",42.35227,-71.05524],["State",42.35898,-71.0576],["Sutherland Road",42.34161,-71.1462],["Sullivan Square",42.38397,-71.07699],["Symphony",42.34269,-71.08506],["Tufts Medical Center",42.34966,-71.06392],["Washington Street",42.34386,-71.14285],["Wood Island",42.37964,-71.02287],["Warren Street",42.34834,-71.14046]],"cr":[["Wareham Village",41.7604,-70.7171],["Buzzards Bay",41.7448,-70.61623],["Bourne",41.7465,-70.58877],["Hyannis",41.66022,-70.27658],["Readville",42.23841,-71.13325],["Fairmount",42.25364,-71.11927],["Blue Hill Avenue",42.27147,-71.09578],["Morton Street",42.28099,-71.08548],["Talbot Avenue",42.29225,-71.07814],["Four Corners/Geneva",42.30504,-71.07683],["Uphams Corner",42.31912,-71.06863],["Newmarket",42.32742,-71.06567],["River Works",42.44993,-70.96985],["Lynn",42.46295,-70.94542],["Lynn Interim",42.46529,-70.94043],["Swampscott",42.47374,-70.92254],["Salem",42.52479,-70.89588],["Beverly",42.54728,-70.88543],["North Beverly",42.58378,-70.88385],["Hamilton/Wenham",42.60921,-70.8748],["Ipswich",42.67692,-70.84059],["Rowley",42.72684,-70.85903],["Newburyport",42.79784,-70.87797],["Endicott",42.23325,-71.15865],["Dedham Corporate Center",42.22708,-71.17425],["Islington",42.22105,-71.18396],["Norwood Depot",42.19686,-71.19669],["Norwood Central",42.18877,-71.19966],["Windsor Gardens",42.17213,-71.21937],["Plimptonville",42.15912,-71.23613],["Walpole",42.14548,-71.25779],["Norfolk",42.12069,-71.32522],["Franklin",42.08324,-71.3961],["Forge Park/495",42.08994,-71.43902],["Belmont",42.3959,-71.17619],["Waverley",42.3876,-71.19074],["Waltham",42.3743,-71.23561],["Brandeis/Roberts",42.3619,-71.26006],["Kendal Green",42.37897,-71.28241],["Hastings",42.38576,-71.2892],["Silver Hill",42.39563,-71.30236],["Lincoln",42.41364,-71.32551],["Concord",42.45656,-71.35768],["West Concord",42.45704,-71.39289],["South Acton",42.46037,-71.45774],["Littleton/Route 495",42.51924,-71.50264],["Ayer",42.55907,-71.58848],["Shirley",42.54509,-71.648],["North Leominster",42.53902,-71.73919],["Fitchburg",42.58072,-71.79261],["Wachusett",42.55348,-71.84849],["Freetown",41.77367,-71.09073],["Fall River Depot",41.71398,-71.15418],["Foxboro",42.0951,-71.26151],["Montserrat",42.56217,-70.86925],["Prides Crossing",42.55945,-70.82554],["Beverly Farms",42.56165,-70.8114],["Manchester",42.57369,-70.77009],["West Gloucester",42.61193,-70.70542],["Gloucester",42.6168,-70.66835],["Rockport",42.65549,-70.62705],["Weymouth Landing/East Braintree",42.2215,-70.96815],["East Weymouth",42.2191,-70.9214],["West Hingham",42.23584,-70.90271],["Nantasket Junction",42.24496,-70.8692],["Cohasset",42.24421,-70.83753],["North Scituate",42.21953,-70.7886],["Greenbush",42.17878,-70.74664],["Kingston",41.97762,-70.72171],["Middleborough",41.887,-70.92321],["Holbrook/Randolph",42.15634,-71.02737],["Montello",42.10656,-71.022],["Brockton",42.08466,-71.01653],["Campello",42.06095,-71.011],["Bridgewater",41.98492,-70.96537],["Lakeville",41.87821,-70.91844],["Roslindale Village",42.28744,-71.13028],["Bellevue",42.28659,-71.14556],["Highland",42.28497,-71.15394],["West Roxbury",42.28136,-71.16007],["Hersey",42.27565,-71.21553],["Needham Junction",42.27319,-71.23556],["Needham Center",42.28077,-71.23769],["Needham Heights",42.29344,-71.23603],["East Taunton",41.8682,-71.06169],["Church Street",41.67431,-70.93932],["New Bedford",41.6437,-70.9252],["Wickford Junction",41.58129,-71.49115],["TF Green Airport",41.7266,-71.44245],["Providence",41.82929,-71.4133],["Pawtucket/Central Falls",41.87876,-71.392],["South Attleboro",41.89794,-71.35462],["Attleboro",41.94074,-71.28509],["Mansfield",42.03279,-71.21992],["Sharon",42.12455,-71.18447],["Canton Junction",42.1632,-71.15376],["Route 128",42.21031,-71.14713],["Hyde Park",42.25503,-71.12553],["West Medford",42.42178,-71.13334],["Wedgemere",42.44495,-71.14017],["Winchester Center",42.45109,-71.13783],["Mishawum",42.5044,-71.13762],["Anderson/Woburn",42.51699,-71.14447],["Wilmington",42.54662,-71.17433],["North Billerica",42.59325,-71.281],["Lowell",42.63535,-71.31454],["South Weymouth",42.15503,-70.9533],["Abington",42.10716,-70.9344],["Whitman",42.08275,-70.92341],["Hanson",42.04397,-70.88244],["Halifax",42.01474,-70.82426],["Plymouth",41.98128,-70.69042],["Canton Center",42.15709,-71.14628],["Stoughton",42.12408,-71.10363],["Lansdowne",42.34758,-71.09997],["Boston Landing",42.35729,-71.13988],["Newtonville",42.3517,-71.20541],["West Newton",42.34788,-71.23053],["Auburndale",42.34583,-71.25037],["Wellesley Farms",42.32361,-71.27229],["Wellesley Hills",42.31037,-71.27704],["Wellesley Square",42.29753,-71.29417],["Natick Center",42.28572,-71.34713],["West Natick",42.28306,-71.3918],["Framingham",42.27611,-71.42006],["Ashland",42.26149,-71.48216],["Southborough",42.26702,-71.52437],["Westborough",42.26964,-71.64708],["Grafton",42.2466,-71.68533],["Worcester",42.26129,-71.79493],["Wyoming Hill",42.45173,-71.06938],["Melrose/Cedar Park",42.45877,-71.06979],["Melrose Highlands",42.46946,-71.0683],["Greenwood",42.483,-71.06725],["Wakefield",42.50213,-71.07557],["Reading",42.52221,-71.10829],["North Wilmington",42.57107,-71.16094],["Ballardvale",42.62736,-71.15996],["Andover",42.65834,-71.1445],["Lawrence",42.70181,-71.15198],["Bradford",42.76691,-71.08841],["Haverhill",42.77347,-71.08624],["Chelsea",42.39702,-71.04131]],"source":"MBTA GTFS stops.txt"}};
+const STORES = D.stores.map((s,i)=>Object.assign({i},s)), ITEMS = D.items;
+const $app = document.getElementById('app');
+const EMBEDDED = window.parent !== window;
+function toTop(){ if(EMBEDDED){ try{ window.parent.postMessage({type:'aisle-top'}, '*'); }catch(e){} } else window.scrollTo(0,0); }
+if(EMBEDDED){
+  const sendH = () => { try{ window.parent.postMessage({type:'aisle-height', h: Math.ceil(document.documentElement.getBoundingClientRect().height)}, '*'); }catch(e){} };
+  new ResizeObserver(sendH).observe(document.documentElement);
+  window.addEventListener('load', sendH);
+}
+const money = n => '$' + n.toFixed(2);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function store(key, val){ try{ if(val===undefined) return localStorage.getItem(key); localStorage.setItem(key,val); }catch(e){ return null; } }
+function best(mode){ const v = store('bag2-best-'+mode); return v ? parseInt(v,10) : null; }
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- location ----------
+const ZIPS = {'02134':[42.3568,-71.1257,'Allston'],'02135':[42.3500,-71.1560,'Brighton'],'02215':[42.3470,-71.1000,'Fenway-Kenmore'],'02115':[42.3420,-71.0950,'Fenway'],'02116':[42.3510,-71.0750,'Back Bay'],'02199':[42.3470,-71.0820,'Back Bay'],'02114':[42.3620,-71.0680,'West End'],'02108':[42.3570,-71.0650,'Beacon Hill'],'02109':[42.3600,-71.0520,'Downtown'],'02110':[42.3590,-71.0530,'Downtown'],'02113':[42.3650,-71.0550,'North End'],'02111':[42.3500,-71.0600,'Chinatown'],'02118':[42.3390,-71.0720,'South End'],'02127':[42.3340,-71.0450,'South Boston'],'02210':[42.3480,-71.0430,'Seaport'],'02129':[42.3790,-71.0620,'Charlestown'],'02128':[42.3750,-71.0390,'East Boston'],'02130':[42.3100,-71.1140,'Jamaica Plain'],'02119':[42.3200,-71.0850,'Roxbury'],'02120':[42.3310,-71.1020,'Mission Hill'],'02121':[42.3070,-71.0830,'Dorchester'],'02122':[42.2860,-71.0500,'Dorchester'],'02124':[42.2860,-71.0710,'Dorchester'],'02125':[42.3170,-71.0600,'Dorchester'],'02126':[42.2750,-71.0930,'Mattapan'],'02131':[42.2850,-71.1270,'Roslindale'],'02132':[42.2810,-71.1580,'West Roxbury'],'02136':[42.2560,-71.1250,'Hyde Park'],'02138':[42.3800,-71.1330,'Cambridge'],'02139':[42.3640,-71.1030,'Cambridge'],'02140':[42.3930,-71.1230,'Cambridge'],'02141':[42.3710,-71.0860,'Cambridge'],'02142':[42.3620,-71.0830,'Cambridge'],'02143':[42.3900,-71.1000,'Somerville'],'02144':[42.3980,-71.1200,'Somerville'],'02145':[42.3930,-71.0850,'Somerville'],'02445':[42.3330,-71.1330,'Brookline'],'02446':[42.3420,-71.1230,'Brookline']};
+const HOODS = [['boston landing',42.3575,-71.1395,'Boston Landing'],['allston',42.3539,-71.1337,'Allston'],['brighton',42.3500,-71.1560,'Brighton'],['fenway',42.3445,-71.0990,'Fenway'],['kenmore',42.3490,-71.0970,'Kenmore'],['back bay',42.3510,-71.0750,'Back Bay'],['beacon hill',42.3588,-71.0680,'Beacon Hill'],['west end',42.3660,-71.0630,'West End'],['north end',42.3650,-71.0550,'North End'],['downtown',42.3560,-71.0590,'Downtown'],['chinatown',42.3510,-71.0620,'Chinatown'],['south end',42.3390,-71.0720,'South End'],['south boston',42.3340,-71.0450,'South Boston'],['southie',42.3340,-71.0450,'South Boston'],['seaport',42.3480,-71.0430,'Seaport'],['charlestown',42.3790,-71.0620,'Charlestown'],['east boston',42.3750,-71.0390,'East Boston'],['jamaica plain',42.3100,-71.1140,'Jamaica Plain'],['mission hill',42.3310,-71.1020,'Mission Hill'],['roxbury',42.3200,-71.0850,'Roxbury'],['dorchester',42.3000,-71.0650,'Dorchester'],['mattapan',42.2750,-71.0930,'Mattapan'],['roslindale',42.2850,-71.1270,'Roslindale'],['west roxbury',42.2810,-71.1580,'West Roxbury'],['hyde park',42.2560,-71.1250,'Hyde Park'],['cambridge',42.3736,-71.1097,'Cambridge'],['somerville',42.3876,-71.0995,'Somerville'],['brookline',42.3318,-71.1212,'Brookline']];
+const HOOD_RE = [['jp',42.3100,-71.1140,'Jamaica Plain']];
+function resolveAddress(text){
+  const t = ' ' + text.toLowerCase().replace(/[^a-z0-9 ]/g,' ') + ' ';
+  const z = t.match(/\b(0?2\d{3})\b/);
+  if(z){ const key = z[1].length===4 ? '0'+z[1] : z[1]; if(ZIPS[key]) return {lat:ZIPS[key][0],lng:ZIPS[key][1],label:ZIPS[key][2]+' ('+key+')'}; }
+  const sorted = HOODS.slice().sort((a,b)=>b[0].length-a[0].length);
+  for(const h of sorted){ if(t.includes(' '+h[0]+' ')) return {lat:h[1],lng:h[2],label:h[3]}; }
+  for(const h of HOOD_RE){ if(t.includes(' '+h[0]+' ')) return {lat:h[1],lng:h[2],label:h[3]}; }
+  return null;
+}
+function miles(lat1,lng1,lat2,lng2){
+  const R=3958.8, r=x=>x*Math.PI/180, dLat=r(lat2-lat1), dLng=r(lng2-lng1);
+  const a=Math.sin(dLat/2)**2+Math.cos(r(lat1))*Math.cos(r(lat2))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+// Walking is estimated: straight-line miles x 1.3 for streets that don't run straight, at 3 mph (20 min per mile).
+const WALK_FACTOR = 1.3, MIN_PER_MI = 20, WALK_OK = 20;
+const walkMi = d => d*WALK_FACTOR;
+const walkMin = d => Math.max(1, Math.round(walkMi(d)*MIN_PER_MI));
+const fmtWalk = d => { const m = walkMin(d); return m<60 ? `${m} min walk` : `${Math.floor(m/60)} hr ${m%60 ? (m%60)+' min ' : ''}walk`; };
+const fmtMins = m => m<60 ? `${m} min` : `${Math.floor(m/60)} hr${m%60?' '+(m%60)+' min':''}`;
+const fmtMi = d => { const w = walkMi(d); return (w<10 ? w.toFixed(1) : Math.round(w)) + ' mi'; };
+
+// Nearest station by estimated walk. T = subway and trolley (incl. Mattapan); CR = commuter rail. From MBTA GTFS stops.txt.
+function nearestOf(list, lat, lng){ let best=null; for(const [n,la,lo] of list){ const d=miles(lat,lng,la,lo); if(!best||d<best.dist) best={name:n,dist:d}; } return best; }
+STORES.forEach(s=>{ s.t = nearestOf(D.transit.t, s.lat, s.lng); s.cr = nearestOf(D.transit.cr, s.lat, s.lng); });
+const median = a => { const b=a.slice().sort((x,y)=>x-y), m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; };
+let SETUP = null;   // {addr, lat, lng, label}
+let NEAR = [];      // STORES sorted by distance with .dist
+function applySetup(s){
+  SETUP = s;
+  NEAR = STORES.map(st=>Object.assign({}, st, {dist: miles(s.lat,s.lng,st.lat,st.lng)})).sort((a,b)=>a.dist-b.dist);
+  store('bag2-setup', JSON.stringify(s));
+}
+const near = i => NEAR.find(s=>s.i===i);
+const nearSet = k => new Set(NEAR.slice(0,k).map(s=>s.i));
+const placeOf = r => { const s = near(r.s); return s.chain + ', ' + s.hood + ' · ' + fmtWalk(s.dist); };
+const placeOfStore = s => s.chain + ', ' + s.hood + ' · ' + fmtWalk(s.dist);
+
+const MODES = {
+  mixed:{name:'Full gauntlet', desc:'Five rounds, ending with a trip across the city', plan:['price','price','pair','cart','trip']},
+  trip:{name:'Worth the trip?', desc:'Your closest store vs. one across the city', plan:Array(3).fill('trip')},
+  price:{name:'Price check', desc:'Guess the shelf price at a store near you', plan:Array(6).fill('price')},
+  pair:{name:'Which costs more?', desc:'Same item, two nearby stores', plan:Array(6).fill('pair')},
+  cart:{name:'Cheapest cart', desc:'Which nearby store has the cheapest 19-item basket?', plan:Array(5).fill('cart')}
+};
+const KIND = {price:'Price check', pair:'Which costs more?', cart:'Cheapest cart', trip:'Worth the trip?'};
+
+// ---------- setup screen ----------
+function setupScreen(msg){
+  const saved = SETUP || {};
+  $app.innerHTML = `
+  <div class="hero">
+    <h1>Boston Aisle Gauntlet</h1>
+    <p>Tell us where you shop. We’ll show you what the same basket of groceries costs near you and across Boston, then quiz you on real shelf prices from our survey.</p>
+  </div>
+  <label class="f" for="addr">Your address, ZIP code or neighborhood</label>
+  <input class="in" id="addr" autocomplete="street-address" placeholder="e.g. 500 Boylston St, 02116, or Jamaica Plain" value="${esc(saved.addr||'')}">
+  <div class="row" style="margin-top:8px"><button class="link" id="geo">Use my current location instead</button></div>
+  <p class="hint">This page can’t look up street addresses. It matches the ZIP code or neighborhood in what you type, so include one. Your address stays in your browser.</p>
+  <div id="fallback"></div>
+  
+  <div class="err" id="err" role="alert">${msg?esc(msg):''}</div>
+  <button class="go" id="find">Find my stores</button>`;
+  const err = document.getElementById('err');
+  const go = loc => { applySetup({addr:document.getElementById('addr').value.trim(), lat:loc.lat, lng:loc.lng, label:loc.label}); hub(); };
+  document.getElementById('find').onclick = ()=>{
+    err.textContent='';
+    const sel = document.getElementById('hoodsel');
+    if(sel && sel.value){ const h = HOODS.find(x=>x[3]===sel.value); return go({lat:h[1],lng:h[2],label:h[3]}); }
+    const text = document.getElementById('addr').value.trim();
+    if(!text){ err.textContent='Enter an address, ZIP code or neighborhood, or use your location.'; return; }
+    const loc = resolveAddress(text);
+    if(loc) return go(loc);
+    err.textContent = 'We couldn’t match that to a Boston-area ZIP or neighborhood. Pick the closest one below.';
+    const names = [...new Set(HOODS.map(h=>h[3]))].sort();
+    document.getElementById('fallback').innerHTML = `<label class="f" for="hoodsel">Closest neighborhood</label><select class="in" id="hoodsel"><option value="">Choose one…</option>${names.map(n=>`<option>${n}</option>`).join('')}</select>`;
+  };
+  document.getElementById('addr').onkeydown = e=>{ if(e.key==='Enter') document.getElementById('find').click(); };
+  document.getElementById('geo').onclick = ()=>{
+    err.textContent='';
+    if(!navigator.geolocation){ err.textContent='Location isn’t available here. Type a ZIP code or neighborhood instead.'; return; }
+    try{
+      navigator.geolocation.getCurrentPosition(
+        p => go({lat:p.coords.latitude,lng:p.coords.longitude,label:'Your current location'}),
+        () => { err.textContent='Location was blocked or unavailable. Type a ZIP code or neighborhood instead.'; },
+        {timeout:8000});
+    }catch(e){ err.textContent='Location isn’t available here. Type a ZIP code or neighborhood instead.'; }
+  };
+}
+
+// ---------- hub ----------
+const priced = () => NEAR.filter(s=>s.total!==null);
+function mapSVG(youLat, youLng, highlight, reveal){
+  const m = D.map, P = (lat,lng) => [ (lng-m.lon0)*m.c*m.k, (m.lat1-lat)*m.k ];
+  const tots = priced().map(s=>s.total), lo = Math.min(...tots), hi = Math.max(...tots);
+  const col = t => !reveal ? 'var(--ink-soft)' : t===null ? 'var(--line)' : (t-lo)/(hi-lo) < .34 ? 'var(--leaf)' : (t-lo)/(hi-lo) < .67 ? '#C99A2E' : 'var(--tomato)';
+  const [yx,yy] = P(youLat,youLng);
+  const r = (WALK_OK/MIN_PER_MI/WALK_FACTOR) / 69.0 * m.k;  // 20-minute walk, in map units
+  const dots = NEAR.map(s=>{ const [x,y]=P(s.lat,s.lng), hl = highlight && highlight.includes(s.i);
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${hl?15:10}" fill="${col(s.total)}" stroke="${hl?'var(--ink)':'var(--paper)'}" stroke-width="${hl?5:3}"><title>${esc(s.chain)}, ${esc(s.hood)}${reveal?': '+(s.total!==null?money(s.total):'n/a'):''}</title></circle>`; }).join('');
+  return `<svg class="map" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Map of the surveyed stores, colored by basket price, with your location">
+    ${m.paths.map(d=>`<path d="${d}"/>`).join('')}
+    ${D.transit.t.map(([n,la,lo])=>{ const [x,y]=P(la,lo); return (x<0||x>m.w||y<0||y>m.h)?'':`<rect class="tstop" x="${(x-4).toFixed(0)}" y="${(y-4).toFixed(0)}" width="8" height="8"><title>${esc(n)}</title></rect>`; }).join('')}
+    <circle cx="${yx.toFixed(0)}" cy="${yy.toFixed(0)}" r="${r.toFixed(0)}" class="walk"/>
+    ${dots}
+    <g class="you"><circle cx="${yx.toFixed(0)}" cy="${yy.toFixed(0)}" r="9"/><text x="${(yx+16).toFixed(0)}" y="${(yy+8).toFixed(0)}">You</text></g>
+  </svg>`;
+}
+function standing(){
+  const ps = NEAR.filter(s=>s.total!==null);
+  const city = ps.slice().sort((a,b)=>a.total-b.total)[0];
+  const within = lim => ps.filter(s=>walkMin(s.dist)<=lim).sort((a,b)=>a.total-b.total);
+  const walkable = within(WALK_OK), longer = within(30);
+  // Cheapest basket within a 20-minute walk; failing that, within 30 minutes; failing that, the closest store.
+  const home = walkable[0] || longer[0] || ps[0];
+  return {city, walkable, longer, home, gap: home.total - city.total};
+}
+function hub(){
+  G = null;
+  const five = NEAR.slice(0,5);
+  const far = NEAR[0].dist > 6;
+  const myT = nearestOf(D.transit.t, SETUP.lat, SETUP.lng);
+  $app.innerHTML = `
+  <div class="area"><div><div class="where">Shopping from</div><b>${esc(SETUP.label)}</b></div><button class="link" id="chg">Change</button></div>
+  ${far?`<p class="hint" style="margin:0 0 10px">The nearest surveyed store is a ${fmtWalk(NEAR[0].dist)} away, so this survey may not cover your area well.</p>`:''}
+  <figure class="mapfig">${mapSVG(SETUP.lat, SETUP.lng)}
+    <figcaption><span><i style="background:var(--ink-soft)"></i>Store we priced</span><span><i class="sq"></i>T station</span><span><i class="ring"></i>${WALK_OK}-min walk</span></figcaption>
+  </figure>
+  <p class="hint" style="margin:6px 0 12px">Your nearest T station is ${esc(myT.name)}, a ${fmtWalk(myT.dist)}. Play a round to find out what your neighborhood’s groceries cost.</p>
+  <div class="stores" aria-label="Nearest stores">
+    ${five.map(s=>`<div class="st"><div><div class="a">${s.chain}</div><div class="b">${s.hood} · T: ${esc(s.t.name)}, ${walkMin(s.t.dist)} min</div></div>
+      <div class="r">${fmtWalk(s.dist)}</div></div>`).join('')}
+  </div>
+  <div class="modes">
+    ${Object.keys(MODES).map(k=>`<button class="mode ${k==='mixed'?'featured':''}" data-mode="${k}"><div><b>${MODES[k].name}</b><span>${MODES[k].desc}</span></div><div class="best">${best(k)!==null?best(k):''}</div></button>`).join('')}
+  </div>
+  <p class="fine">Walking times are estimates: straight-line distance times 1.3, at 3 mph. T stations are subway and trolley stops from the MBTA’s published stop list. Numbers on the right are your best scores.</p>`;
+  document.getElementById('chg').onclick = ()=>setupScreen();
+  $app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>newGame(b.dataset.mode));
+  toTop();
+}
+
+// The reveal at the end of a game: where you stand, and what transit has to do with it.
+function revealHTML(){
+  const st = standing();
+  const lead = st.walkable.length
+    ? `Within a ${WALK_OK}-minute walk you can reach <b>${st.walkable.length}</b> surveyed ${st.walkable.length===1?'store':'stores'}. The cheapest basket there is <b>${money(st.home.total)}</b> at ${esc(st.home.chain)}, ${esc(st.home.hood)}.`
+    : st.longer.length
+    ? `No surveyed store is within a ${WALK_OK}-minute walk. Within 30 minutes, the cheapest basket is <b>${money(st.home.total)}</b> at ${esc(st.home.chain)}, ${esc(st.home.hood)}, a ${fmtWalk(st.home.dist)}.`
+    : `No surveyed store is within a 30-minute walk. Your closest is ${esc(st.home.chain)}, ${esc(st.home.hood)}, a ${fmtWalk(st.home.dist)}, where the basket costs <b>${money(st.home.total)}</b>.`;
+  const c = st.city;
+  const gapLine = st.gap < 0.005
+    ? `That’s the cheapest basket in our whole survey.`
+    : `The cheapest basket in the city is <b>${money(c.total)}</b> at ${esc(c.chain)}, ${esc(c.hood)}, a ${fmtWalk(c.dist)} from you. Shopping near you costs <b class="gap">${money(st.gap)} more</b> for the same 19 items.`;
+  const tLine = `${esc(c.chain)}, ${esc(c.hood)} is a ${fmtWalk(c.t.dist)} from the nearest T station (${esc(c.t.name)})${c.cr && c.cr.dist < c.t.dist ? `, or a ${fmtWalk(c.cr.dist)} from ${esc(c.cr.name)} on the commuter rail` : ''}.`;
+  const ps = priced().slice().sort((a,b)=>a.total-b.total), n = Math.floor(ps.length/3);
+  const cheapT = Math.round(median(ps.slice(0,n).map(s=>walkMin(s.t.dist)))), dearT = Math.round(median(ps.slice(-n).map(s=>walkMin(s.t.dist))));
+  const city = `Across our survey, the ${n} cheapest baskets are a median <b>${cheapT}-minute</b> walk from the nearest subway or trolley stop. The ${n} priciest are a median <b>${dearT}-minute</b> walk.`;
+  return `<div class="reveal">
+    <h3>Where you stand</h3>
+    <figure class="mapfig small">${mapSVG(SETUP.lat, SETUP.lng, [st.home.i, c.i], true)}
+      <figcaption><span><i style="background:var(--leaf)"></i>Cheaper basket</span><span><i style="background:#C99A2E"></i>Middle</span><span><i style="background:var(--tomato)"></i>Pricier</span><span><i class="sq"></i>T station</span></figcaption></figure>
+    <div class="stand"><p>${lead}</p><p>${gapLine}</p><p>${tLine}</p><p>${city}</p></div>
+  </div>`;
+}
+
+// ---------- round builders ----------
+let G = null, usedIds = new Set();
+function buildPrice(){
+  const set = nearSet(6);
+  let pool = ITEMS.filter(r=>set.has(r.s) && !usedIds.has(r.id));
+  if(!pool.length){ usedIds.clear(); pool = ITEMS.filter(r=>set.has(r.s)); }
+  const r = pick(pool); usedIds.add(r.id);
+  const same = ITEMS.filter(x=>x.id===r.id);
+  return {type:'price', r, lo:0.5, hi:Math.ceil(Math.max(...same.map(x=>x.price))*1.35), same};
+}
+function buildPair(){
+  for(const k of [6,10,22]){
+    const set = nearSet(k), rows = ITEMS.filter(r=>set.has(r.s));
+    for(let t=0;t<300;t++){
+      const a = pick(rows);
+      const cands = rows.filter(b=>b.id===a.id && b.sz===a.sz && b.unit===a.unit && b.organic===a.organic && b.s!==a.s && Math.abs(b.price-a.price)>=0.5);
+      if(cands.length) return {type:'pair', a, b:pick(cands)};
+    }
+  }
+}
+function buildCart(){
+  for(const k of [6,9,22]){
+    const pool = NEAR.slice(0,k).filter(s=>s.total!==null);
+    if(pool.length<3) continue;
+    for(const gap of [3,2,1,0.5]){
+      for(let t=0;t<200;t++){
+        const s = shuffle(pool).slice(0,3).sort((x,y)=>x.total-y.total);
+        if(s[1].total-s[0].total>=gap && s[2].total-s[1].total>=gap) return {type:'cart', stores:shuffle(s), order:s};
+      }
+    }
+  }
+}
+function buildTrip(){
+  const home = NEAR.filter(s=>s.total!==null)[0];
+  let pool = priced().filter(s=>s.i!==home.i && Math.abs(s.total-home.total)>=4 && walkMin(s.dist)>=30);
+  if(!pool.length) pool = priced().filter(s=>s.i!==home.i && Math.abs(s.total-home.total)>=2);
+  const cheaper = pool.filter(s=>s.total<home.total);
+  const far = pick(cheaper.length && Math.random()<.75 ? cheaper : pool);
+  const gap = Math.round(Math.abs(far.total-home.total)*100)/100;
+  const opts = [gap];
+  for(const f of shuffle([0.35,0.55,1.7,2.3])){ const v = Math.max(1, Math.round(gap*f*100)/100); if(opts.every(o=>Math.abs(o-v)>=Math.max(2, gap*.25))) opts.push(v); if(opts.length===3) break; }
+  while(opts.length<3) opts.push(Math.round((gap + 6.35*opts.length)*100)/100);
+  return {type:'trip', home, far, gap, cheaper: far.total<home.total, opts: shuffle(opts)};
+}
+function newGame(mode){
+  usedIds = new Set();
+  const plan = MODES[mode].plan.slice();
+  const order = mode==='mixed' ? shuffle(plan.filter(t=>t!=='trip')).concat(plan.filter(t=>t==='trip')) : plan;
+  const rounds = order.map(t => t==='price'?buildPrice():t==='pair'?buildPair():t==='trip'?buildTrip():buildCart());
+  G = {mode, rounds, i:0, score:0, streak:0, results:[], answered:false};
+  renderRound();
+}
+
+function topBar(){
+  const n = G.rounds.length;
+  return `<div class="top"><span>Round ${G.i+1} of ${n} <span class="kind">${KIND[G.rounds[G.i].type]}</span></span><span class="pts">${G.score}</span></div>
+  <div class="bar">${G.rounds.map((_,k)=>`<i class="${k<G.results.length?(G.results[k]>=60?'good':G.results[k]>0?'done':'bad'):''}"></i>`).join('')}</div>`;
+}
+function renderRound(){
+  G.answered = false;
+  const rd = G.rounds[G.i];
+  if(rd.type==='price') renderPrice(rd); else if(rd.type==='pair') renderPair(rd); else if(rd.type==='trip') renderTrip(rd); else renderCart(rd);
+  toTop();
+}
+function chipsFor(r){
+  let h = `<span class="chip">${r.size}</span>`;
+  h += r.brand ? `<span class="chip">${esc(r.brand)}</span>` : `<span class="chip">Store brand</span>`;
+  if(r.organic) h += `<span class="chip org">Organic</span>`;
+  return h;
+}
+
+function renderPrice(rd){
+  const r = rd.r, mid = Math.round(((rd.lo+rd.hi)/2)*20)/20;
+  $app.innerHTML = topBar() + `
+  <div class="card">
+    <div class="where">${placeOf(r)}</div>
+    <div class="item">${r.item}</div>
+    <div class="chips">${chipsFor(r)}</div>
+    <div class="tag"><small>Your guess</small><div class="big" id="gv"></div></div>
+    <div class="slider">
+      <button class="step" id="dn" aria-label="Down 10 cents">−</button>
+      <input type="range" id="rng" min="${rd.lo}" max="${rd.hi}" step="0.05" value="${mid}" aria-label="Guess the price">
+      <button class="step" id="up" aria-label="Up 10 cents">+</button>
+    </div>
+    <div class="ends"><span>${money(rd.lo)}</span><span>${money(rd.hi)}</span></div>
+    <button class="go" id="lock">Lock it in</button>
+  </div>
+  <div id="out"></div>`;
+  const rng = document.getElementById('rng'), gv = document.getElementById('gv');
+  const draw = () => { const v = parseFloat(rng.value); const [d,c] = v.toFixed(2).split('.'); gv.innerHTML = `<sup>$</sup>${d}<sup>${c}</sup>`; };
+  draw(); rng.oninput = draw;
+  const nudge = d => { rng.value = Math.min(rd.hi, Math.max(rd.lo, Math.round((parseFloat(rng.value)+d)*100)/100)); draw(); };
+  document.getElementById('dn').onclick = ()=>nudge(-0.10);
+  document.getElementById('up').onclick = ()=>nudge(0.10);
+  document.getElementById('lock').onclick = ()=>{
+    const g = parseFloat(rng.value), a = r.price, rel = Math.abs(g-a)/a;
+    const pts = rel<=0.02 ? 100 : Math.max(0, Math.round(100*(1-rel/0.6)));
+    const sameSize = rd.same.filter(x=>x.sz===r.sz && x.unit===r.unit);
+    const lo = sameSize.reduce((m,x)=>x.price<m.price?x:m, sameSize[0]);
+    const hi = sameSize.reduce((m,x)=>x.price>m.price?x:m, sameSize[0]);
+    const diff = g-a;
+    const verdict = pts===100 ? 'Spot on' : pts>=70 ? 'Very close' : pts>=40 ? 'In the neighborhood' : 'Way off';
+    const note = Math.abs(diff)<0.005 ? 'Exact.' : (diff>0 ? `You guessed ${money(diff)} too high.` : `You guessed ${money(-diff)} too low.`);
+    const sn = x => near(x.s).chain + ', ' + near(x.s).hood;
+    const range = (sameSize.length>2 && hi.price>lo.price) ? `<p>Across all 22 stores, this size ranges from ${money(lo.price)} (${sn(lo)}) to ${money(hi.price)} (${sn(hi)}).</p>` : '';
+    finish(pts, pts>=60, `<div class="res ${pts>=60?'good':'bad'}"><h3>${verdict}: +${pts}</h3>
+      <div class="tagrow"><div class="tag you"><small>You</small><div class="big">${money(g)}</div></div><div class="tag"><small>Shelf price</small><div class="big pop">${money(a)}</div></div></div>
+      <p>${note}</p>${range}</div>`);
+    document.getElementById('lock').remove();
+    ['rng','dn','up'].forEach(id=>document.getElementById(id).disabled=true);
+  };
+}
+
+function renderPair(rd){
+  const {a,b} = rd, opts = Math.random()<0.5?[b,a]:[a,b];
+  $app.innerHTML = topBar() + `
+  <div class="card">
+    <div class="where">Same item, same size, two stores near you</div>
+    <div class="item">${a.item}</div>
+    <div class="chips"><span class="chip">${a.size}</span>${a.organic?'<span class="chip org">Organic</span>':''}</div>
+    <div class="opts">
+      ${opts.map(o=>{const s=near(o.s);return `<button class="opt"><span class="v" hidden></span><div class="n">${s.chain}</div><div class="s">${s.hood} · ${fmtWalk(s.dist)} · ${o.brand?esc(o.brand):'Store brand'}</div></button>`}).join('')}
+    </div>
+    <p class="where" style="margin:12px 0 0">Tap the store where it costs more.</p>
+  </div><div id="out"></div>`;
+  const btns = [...$app.querySelectorAll('.opt')];
+  btns.forEach((btn,k)=>btn.onclick=()=>{
+    if(G.answered) return;
+    const hiIdx = opts[0].price>opts[1].price?0:1, ok = k===hiIdx;
+    btns.forEach((x,j)=>{ x.disabled = true; x.classList.add(j===hiIdx?'right':(j===k?'wrong':'dim')); const v=x.querySelector('.v'); v.hidden=false; v.textContent = money(opts[j].price); });
+    const hiS = near(opts[hiIdx].s), loS = near(opts[1-hiIdx].s), gap = opts[hiIdx].price-opts[1-hiIdx].price, pct = Math.round(gap/opts[1-hiIdx].price*100);
+    G.streak = ok ? G.streak+1 : 0;
+    finish(ok?100:0, ok, `<div class="res ${ok?'good':'bad'}"><h3>${ok?'Correct: +100':'Not this time: +0'}</h3>
+      <p>${hiS.chain}, ${hiS.hood} charged ${money(gap)} more (${pct}% higher) than ${loS.chain}, ${loS.hood}.</p>${G.streak>=3?`<p>Streak: ${G.streak} in a row.</p>`:''}</div>`);
+  });
+}
+
+// Map of the three stores in a cart round, numbered to match the answers, with walk times.
+function cartMap(stores){
+  const m = D.map, P = (lat,lng) => [ (lng-m.lon0)*m.c*m.k, (m.lat1-lat)*m.k ];
+  const you = P(SETUP.lat, SETUP.lng), pts = stores.map(s=>P(s.lat,s.lng));
+  const xs=[you[0],...pts.map(p=>p[0])], ys=[you[1],...pts.map(p=>p[1])];
+  const span=Math.max(Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys), 120), pad=span*0.2;
+  let x0=Math.min(...xs)-pad, x1=Math.max(...xs)+pad*2.6, y0=Math.min(...ys)-pad, y1=Math.max(...ys)+pad;
+  let w=x1-x0, h=y1-y0; if(w<h*1.3){ const d=(h*1.3-w)/2; x0-=d; x1+=d; w=x1-x0; } if(h<w*0.6){ const d=(w*0.6-h)/2; y0-=d; y1+=d; h=y1-y0; }
+  const s = w/400;
+  const lbl = (x,y,t,cls) => { const left = x > x0 + w*0.55; return `<text class="lbl ${cls||''}" text-anchor="${left?'end':'start'}" x="${(x+(left?-13:13)*s).toFixed(1)}" y="${(y+5*s).toFixed(1)}" style="font-size:${(14*s).toFixed(1)}px;stroke-width:${(4*s).toFixed(1)}px">${esc(t)}</text>`; };
+  return `<svg class="map trip cart" viewBox="${[x0,y0,w,h].map(v=>v.toFixed(0)).join(' ')}" role="img" aria-label="Map of the three stores and you">
+    ${m.paths.map(d=>`<path d="${d}" style="stroke-width:${(1.5*s).toFixed(2)}"/>`).join('')}
+    ${D.transit.t.map(([n,la,lo])=>{ const [x,y]=P(la,lo); return `<rect class="tstop" x="${(x-3*s).toFixed(1)}" y="${(y-3*s).toFixed(1)}" width="${(6*s).toFixed(1)}" height="${(6*s).toFixed(1)}" style="stroke-width:${(1.2*s).toFixed(2)}"><title>${esc(n)}</title></rect>`; }).join('')}
+    ${pts.map(([x,y])=>`<line class="leg" x1="${you[0].toFixed(0)}" y1="${you[1].toFixed(0)}" x2="${x.toFixed(0)}" y2="${y.toFixed(0)}" style="stroke-width:${(2*s).toFixed(2)};stroke-dasharray:${(5*s).toFixed(1)} ${(5*s).toFixed(1)}"/>`).join('')}
+    ${pts.map(([x,y],k)=>`<g class="pin" data-k="${k}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(10*s).toFixed(1)}" style="stroke-width:${(2.5*s).toFixed(2)}"/><text class="num" x="${x.toFixed(1)}" y="${(y+4.5*s).toFixed(1)}" style="font-size:${(13*s).toFixed(1)}px">${k+1}</text></g>${lbl(x,y,fmtWalk(stores[k].dist))}`).join('')}
+    <g class="you"><circle cx="${you[0].toFixed(1)}" cy="${you[1].toFixed(1)}" r="${(6*s).toFixed(1)}" style="stroke-width:${(2.5*s).toFixed(2)}"/>${lbl(you[0],you[1],'You')}</g>
+  </svg>`;
+}
+function renderCart(rd){
+  $app.innerHTML = topBar() + `
+  <div class="card">
+    <div class="where">A 19-item basket (produce, dairy, pantry, meat and more), adjusted to the same package sizes</div>
+    <div class="item">Which nearby store is cheapest?</div>
+    <figure class="mapfig trip">${cartMap(rd.stores)}</figure>
+    <div class="opts">
+      ${rd.stores.map((s,k)=>`<button class="opt"><span class="v" hidden></span><div class="n"><span class="badge">${k+1}</span>${s.chain}</div><div class="s">${s.hood} · <b class="walkt">${fmtWalk(s.dist)}</b></div></button>`).join('')}
+    </div>
+  </div><div id="out"></div>`;
+  const btns = [...$app.querySelectorAll('.opt')];
+  btns.forEach((btn,k)=>btn.onclick=()=>{
+    if(G.answered) return;
+    const mine = rd.stores[k], rank = rd.order.indexOf(mine), pts = rank===0?100:rank===1?40:0;
+    btns.forEach((x,j)=>{ x.disabled=true; const s = rd.stores[j], rk = rd.order.indexOf(s); x.classList.add(rk===0?'right':(j===k?'wrong':'dim')); const v=x.querySelector('.v'); v.hidden=false; v.textContent=money(s.total);
+      const pin = $app.querySelector(`.cart .pin[data-k="${j}"]`); if(pin) pin.classList.add(rk===0?'right':(j===k?'wrong':'dim')); });
+    const cheap = rd.order[0], dear = rd.order[2];
+    finish(pts, pts===100, `<div class="res ${pts===100?'good':'bad'}"><h3>${pts===100?'Cheapest cart: +100':pts?'Second cheapest: +40':'Priciest of the three: +0'}</h3>
+      <p>${cheap.chain}, ${cheap.hood} beats ${dear.chain}, ${dear.hood} by ${money(dear.total-cheap.total)} on the same basket.</p></div>`);
+  });
+}
+
+// Trip map: starts zoomed in on you, then pulls out along the walk to the far store.
+function tripMap(rd){
+  const m = D.map, P = (lat,lng) => [ (lng-m.lon0)*m.c*m.k, (m.lat1-lat)*m.k ];
+  const [yx,yy] = P(SETUP.lat, SETUP.lng), [hx,hy] = P(rd.home.lat, rd.home.lng), [fx,fy] = P(rd.far.lat, rd.far.lng);
+  const xs=[yx,hx,fx], ys=[yy,hy,fy], span=Math.max(Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys), 120), pad=span*0.18;
+  let x0=Math.min(...xs)-pad, x1=Math.max(...xs)+pad*2.2, y0=Math.min(...ys)-pad, y1=Math.max(...ys)+pad;   // extra room on the right for labels
+  // keep a pleasant shape: at least 3:2-ish
+  let w=x1-x0, h=y1-y0; if(w<h*1.3){ const d=(h*1.3-w)/2; x0-=d; x1+=d; w=x1-x0; } if(h<w*0.6){ const d=(w*0.6-h)/2; y0-=d; y1+=d; h=y1-y0; }
+  const end = [x0,y0,w,h].map(v=>v.toFixed(0)).join(' ');
+  const zw=w*0.4, zh=h*0.4, start=[yx-zw/2, yy-zh/2, zw, zh].map(v=>v.toFixed(0)).join(' ');
+  // a gentle curve, so it reads as a journey rather than a ruler line
+  const mx=(yx+fx)/2, my=(yy+fy)/2, dx=fx-yx, dy=fy-yy, cx=mx-dy*0.18, cy=my+dx*0.18;
+  const s = w/400;   // marks are sized in roughly on-screen pixels for a ~400px-wide map
+  const label = (x,y,t,cls) => { const left = x > x0 + w*0.6; return `<text class="${cls}" text-anchor="${left?'end':'start'}" x="${(x+(left?-11:11)*s).toFixed(1)}" y="${(y+5*s).toFixed(1)}" style="font-size:${(15*s).toFixed(1)}px;stroke-width:${(4*s).toFixed(1)}px">${esc(t)}</text>`; };
+  return `<svg class="map trip" viewBox="${end}" data-start="${start}" data-end="${end}" role="img" aria-label="Walking route from you to ${esc(rd.far.chain)}, ${esc(rd.far.hood)}">
+    ${m.paths.map(d=>`<path d="${d}" style="stroke-width:${(1.5*s).toFixed(2)}"/>`).join('')}
+    ${D.transit.t.map(([n,la,lo])=>{ const [x,y]=P(la,lo); return `<rect class="tstop" x="${(x-3*s).toFixed(1)}" y="${(y-3*s).toFixed(1)}" width="${(6*s).toFixed(1)}" height="${(6*s).toFixed(1)}" style="stroke-width:${(1.2*s).toFixed(2)}"><title>${esc(n)}</title></rect>`; }).join('')}
+    <path class="route" d="M${yx.toFixed(0)},${yy.toFixed(0)} Q${cx.toFixed(0)},${cy.toFixed(0)} ${fx.toFixed(0)},${fy.toFixed(0)}" style="stroke-width:${(3.5*s).toFixed(2)}"/>
+    <circle class="home" cx="${hx.toFixed(0)}" cy="${hy.toFixed(0)}" r="${(6*s).toFixed(1)}" style="stroke-width:${(2*s).toFixed(2)}"/>
+    <circle class="far" cx="${fx.toFixed(0)}" cy="${fy.toFixed(0)}" r="${(9*s).toFixed(1)}" style="stroke-width:${(2.5*s).toFixed(2)}"/>
+    ${label(fx,fy,rd.far.hood,'lbl far')}
+    <g class="you"><circle cx="${yx.toFixed(0)}" cy="${yy.toFixed(0)}" r="${(6*s).toFixed(1)}" style="stroke-width:${(2.5*s).toFixed(2)}"/>${label(yx,yy,'You','lbl')}</g>
+  </svg>`;
+}
+function playTrip(svg){
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const route = svg.querySelector('.route'), len = route.getTotalLength();
+  route.style.strokeDasharray = len; route.style.strokeDashoffset = len;
+  if(still){ route.style.strokeDashoffset = 0; route.style.strokeDasharray = ''; return; }
+  const a = svg.dataset.start.split(' ').map(Number), b = svg.dataset.end.split(' ').map(Number);
+  svg.setAttribute('viewBox', a.join(' '));
+  const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2, T0 = performance.now() + 350, Z = 1300, R = 1500;
+  const step = now => {
+    const t = Math.min(1, Math.max(0, (now-T0)/Z)), e = ease(t);
+    svg.setAttribute('viewBox', a.map((v,i)=>(v+(b[i]-v)*e).toFixed(1)).join(' '));
+    const r = Math.min(1, Math.max(0, (now-T0-Z*0.45)/R));
+    route.style.strokeDashoffset = (len*(1-ease(r))).toFixed(1);
+    if(t<1 || r<1) requestAnimationFrame(step); else route.style.strokeDasharray = '';
+  };
+  requestAnimationFrame(step);
+}
+function renderTrip(rd){
+  const {home, far} = rd;
+  $app.innerHTML = topBar() + `
+  <div class="card">
+    <div class="where">Same 19-item basket, another part of the city</div>
+    <figure class="mapfig trip">${tripMap(rd)}</figure>
+    <div class="trek">
+      <div class="trek-big">${fmtWalk(far.dist).replace(' walk','')}</div>
+      <div class="trek-sub">on foot to ${esc(far.chain)}, ${esc(far.hood)}</div>
+      <div class="trek-extra">${walkMin(far.dist)-walkMin(home.dist) > 0 ? `${fmtMins(walkMin(far.dist)-walkMin(home.dist))} farther than your closest store, ${esc(home.chain)}, ${esc(home.hood)}` : `about as close as your nearest store`}</div>
+    </div>
+    <div class="item" style="margin-top:14px">How much ${rd.cheaper?'cheaper':'pricier'} is the basket there?</div>
+    <div class="opts">${rd.opts.map(v=>`<button class="opt"><div class="n">${rd.cheaper?'':'+'}${money(v)}${rd.cheaper?' cheaper':''}</div></button>`).join('')}</div>
+  </div><div id="out"></div>`;
+  playTrip($app.querySelector('svg.trip'));
+  const btns = [...$app.querySelectorAll('.opt')];
+  btns.forEach((btn,k)=>btn.onclick=()=>{
+    if(G.answered) return;
+    const right = rd.opts.findIndex(v=>v===rd.gap), ok = k===right;
+    btns.forEach((x,j)=>{ x.disabled=true; x.classList.add(j===right?'right':(j===k?'wrong':'dim')); });
+    const verdict = rd.cheaper
+      ? `The same basket costs ${money(rd.gap)} less at ${esc(far.chain)}, ${esc(far.hood)}, but on foot it’s a ${fmtWalk(far.dist)} from you, and a ${fmtWalk(far.t.dist)} from the nearest T station (${esc(far.t.name)}).`
+      : `The same basket costs ${money(rd.gap)} more at ${esc(far.chain)}, ${esc(far.hood)}, a ${fmtWalk(far.dist)} from you and a ${fmtWalk(far.t.dist)} from ${esc(far.t.name)} station.`;
+    finish(ok?100:0, ok, `<div class="res ${ok?'good':'bad'}"><h3>${ok?'Correct: +100':'Not this time: +0'}</h3><p>${verdict}</p></div>`);
+  });
+}
+
+function finish(pts, good, html){
+  G.answered = true; G.score += pts; G.results.push(pts);
+  const last = G.i === G.rounds.length-1;
+  document.getElementById('out').innerHTML = html + `<button class="go" id="next">${last?'See my score':'Next round'}</button>`;
+  document.querySelector('.top .pts').textContent = G.score;
+  document.querySelectorAll('.bar i')[G.i].className = pts>=60?'good':pts>0?'done':'bad';
+  const nx = document.getElementById('next'); nx.onclick = ()=>{ if(last) end(); else { G.i++; renderRound(); } };
+  nx.scrollIntoView({block:'nearest',behavior:'smooth'}); nx.focus({preventScroll:true});
+}
+
+function end(){
+  const max = G.rounds.length*100, pct = G.score/max;
+  const title = pct>=.9?'Aisle legend':pct>=.75?'Cart whisperer':pct>=.55?'Savvy shopper':pct>=.35?'Weekend browser':'Impulse buyer';
+  const line = pct>=.9?'You could price these stores blindfolded.':pct>=.75?'You know where the deals hide.':pct>=.55?'Solid instincts. Whole Foods still surprises people.':pct>=.35?'You’ve been to a store or two.':'Time to read some shelf tags.';
+  const prev = best(G.mode); let newBest = false;
+  if(prev===null || G.score>prev){ store('bag2-best-'+G.mode, String(G.score)); newBest = prev!==null; }
+  const names = G.rounds.map(rd=> rd.type==='price' ? rd.r.item : rd.type==='pair' ? rd.a.item : rd.type==='trip' ? 'Trip to '+rd.far.hood : 'Cheapest cart');
+  $app.innerHTML = `<div class="end card">
+    <div class="where">${MODES[G.mode].name} near ${esc(SETUP.label)}</div>
+    <div class="score">${G.score}<small> / ${max}</small></div>
+    <h2>${title}</h2><p>${line}${newBest?' New personal best.':''}</p>
+    <div class="recap">${G.results.map((p,k)=>`<div><span>${k+1}. ${names[k]}</span><span>${p}</span></div>`).join('')}</div>
+    ${revealHTML()}
+    <button class="go" id="again">Play again</button>
+    <button class="go alt" id="menu">Back to my stores</button></div>`;
+  document.getElementById('again').onclick = ()=>newGame(G.mode);
+  document.getElementById('menu').onclick = hub;
+  toTop();
+}
+
+// ---------- start ----------
+(function init(){
+  let s = null;
+  try{ const raw = store('bag2-setup'); if(raw) s = JSON.parse(raw); }catch(e){ s = null; }
+  if(s && typeof s.lat==='number' && typeof s.lng==='number'){ applySetup(s); hub(); }
+  else setupScreen();
+})();
+</script>
+</body>
+</html>
