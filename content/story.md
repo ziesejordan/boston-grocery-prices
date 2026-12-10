@@ -24,15 +24,15 @@ Mangold did say that she believes you get your money's worth at Whole Foods, "I 
 
 ## The price of protein
 
-Average costs can differ between neighborhoods in Boston. The data below represents comparisons on common grocery items surveyed. Eggs cost $6.99 at a West End grocery store and are least expensive at stores in Roslindale, Hyde Park and Allston, costing $2.59. However this is still higher than the national average cost for a U.S city which is $2.32.
+Average costs can differ between neighborhoods in Boston. The data below represents comparisons on common grocery items surveyed. Eggs cost $6.99 at a West End grocery store and are least expensive at stores in Roslindale and Hyde Park, costing $2.59. However this is still higher than the national average cost for a U.S city which is $2.32.
  
 {{flourish ids="31178556, 31178600, 31178624"}}
 
 Another item surveyed is the cost of chicken per pound in each neighborhood. The average cost of chicken per pound was most expensive in Charlestown costing nearly five dollars. While the least expensive neighborhood is South Boston costing $1.45 per pound. South Boston ranks below the national U.S city average which is $1.74. 
 
-The final item surveyed is the cost of ground beef per neighborhood. Again, Charlestown is the most expensive neighborhood with a whopping cost of $9.49 per pound. Ground beef is least expensive in the West End costing $4.99. The West End is below the national average of $6.46 per pound. 
+The final item surveyed is the cost of ground beef per neighborhood. Again, Charlestown is the most expensive neighborhood with a whopping cost of $9.49 per pound. Ground beef is least expensive in the West End costing $4.99. The West End is below the national average of $6.76 per pound. 
 
-The big picture for this data is to see how all Boston grocery stores compare to the national average. Data shows that Boston stores tend to rank higher than the national average on most items. Costing the average consumer 10% or more on their grocery bill.
+The big picture for this data is to see how all Boston grocery stores compare to the national average. Data shows that Boston stores tend to rank higher than the national average on most items. 
 
 Lembert describes how SNAP and other assistance programs interact with food prices and shopping patterns. “There have been so many people who have been cut from the program and more to come after January… The big risk is about health. If we have 30 to 40 thousand people who are not able to eat properly or feed their families properly, we're going to have a huge impact on our healthcare system.”
 
