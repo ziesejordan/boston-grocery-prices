@@ -1,5 +1,5 @@
-title: "If people in Back Bay are willing and able to pay more, is it a bad thing if they pay more than people in Dorchester?"
-dek: Data shows prices vary widely across Boston's neighborhoods in ways folks might not expect. Economists like Sean Cash say this is part of doing business in grocery. Consumers aren't so sure.
+title: Geo-gouging: When your address determines your grocery bill
+dek: Data shows prices vary widely across Boston's neighborhoods in ways folks might not expect.
 byline: By Lily Blair, Kirsten Burek, Kay Gonzales, Jordan Ziese
 date: December 2026
 ---
