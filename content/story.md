@@ -16,7 +16,7 @@ Consumers in Boston are paying a higher price than the national average cost on 
 
 Alex Salata, a graduate student at Northeastern University studying marine biology, echoed the data when asked how she felt about grocery prices in Boston while standing outside the Whole Foods on Huntington Avenue. "I also know that everything in Boston in general is a little more expensive than the neighboring towns."
 
-Her friend and classmate Grace Mangold joined the conversation saying, don't usually come here because everything is so expensive. But I'm out of food and I just need a quick lunch." She had grabbed food to-go from the famous hot bar during finals week, "it was expensive anyway.
+Her friend and classmate Grace Mangold joined the conversation saying, "I don't usually come here because everything is so expensive. But I'm out of food and I just need a quick lunch." She had grabbed food to-go from the famous hot bar during finals week, "it was expensive anyway.
 
 Mangold did say that she believes you get your money's worth at Whole Foods, "I think it depends on the quality of the food that you're selling. I typically shop at the Stop & Shop, and the food there is fine. But the produce here is very good." So not all apples can be compared to other apples.
 
