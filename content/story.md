@@ -13,6 +13,11 @@ Data was collected from 22 grocery stores from four different chains throughout 
 
 Consumers in Boston are paying a higher price than the national average cost on select grocery items. Data compares the U.S city average to prices in Boston. Ground beef is the priciest item, with Boston's average of $7.74 per pound still coming in above the national average of $6.76 per pound. 
 
+Alex Salata, a graduate student at Northeastern University studying marine biology, echoed the data when asked how she felt about grocery prices in Boston while standing outside the Whole Foods on Huntington Avenue. "I also know that everything in Boston in general is a little more expensive than the neighboring towns."
+
+Her friend and classmate Grace Mangold joined the conversation saying, don't usually come here because everything is so expensive. But I'm out of food and I just need a quick lunch." She had grabbed food to-go from the famous hot bar during finals week, "it was expensive anyway.
+
+Mangold did say that she believes you get your money's worth at Whole Foods, "I think it depends on the quality of the food that you're selling. I typically shop at the Stop & Shop, and the food there is fine. But the produce here is very good." So not all apples can be compared to other apples.
 
 {{flourish id="31178540"}}
 
