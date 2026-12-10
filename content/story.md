@@ -3,16 +3,15 @@ dek: Data shows prices vary widely across Boston's neighborhoods in ways folks m
 byline: By Lily Blair, Kirsten Burek, Kay Gonzales, Jordan Ziese
 date: December 2026
 ---
-BOSTON- “What we hear from consumers is don't screw around with my prices of food”, said consumer analyst Phil Lembert. Consumers around the world have had to cut costs to be able to afford a basic necessity. Grocery prices have skyrocketed and major chains in the city have fluctuating costs throughout various neighborhoods. 
-
+BOSTON- “What we hear from consumers is don't screw around with my prices of food”, says consumer analyst Phil Lembert. Consumers around the world have had to cut costs to be able to afford a basic necessity. Grocery prices have skyrocketed and major chains in the city have fluctuating costs throughout various neighborhoods. 
 Consumers have scrambled to find deals and steals at their local chains, however many residents in the city are confined to one store in their neighborhood due to transportation and accessibility restraints. This causes shoppers to have limited budgets and options on affordable groceries. 
 
-Data was collected from 22 grocery stores from four different chains throughout Boston: Whole Foods, Stop & Shop, Star Market and Trader Joe’s. A basket of goods based on the USDA Thrifty Food Plan's recommendation for a two-person household was shopped both in person and using grocery stores’ websites in mid-November. Items on the list included staples like rice, apples, and chicken drumsticks, but did not account for any pre-made food or accouterments like spices.
+Data was collected from 22 grocery stores from four different chains throughout Boston: Whole Foods, Stop & Shop, Star Market and Trader Joe’s. A basket of goods based on the [USDA Thrifty Food Plan's recommendation for a two-person household](https://www.fna.usda.gov/research/cnpp/usda-food-plans/cost-food-monthly-reports) was shopped both in person and using grocery stores’ websites in mid-November. Items on the list included staples like rice, apples, and chicken drumsticks, but did not account for any pre-made food or accouterments like spices.
 
 
 {{game}}
 
-Consumers in Boston are paying a higher price than the national average cost on select grocery items. Data compares the U.S city average to prices in Boston. Ground beef is the priciest item, though Boston's average of $7.74 a pound comes in under the U.S. city average of $8.40. 
+Consumers in Boston are paying a higher price than the national average cost on select grocery items. Data compares the U.S city average to prices in Boston. Ground beef is the priciest item, with Boston's average of $7.74 per pound still coming in above the national average of $6.76 per pound. 
 
 
 {{flourish id="31178540"}}
@@ -25,7 +24,7 @@ Average costs can differ between neighborhoods in Boston. The data below represe
 
 Another item surveyed is the cost of chicken per pound in each neighborhood. The average cost of chicken per pound was most expensive in Charlestown costing nearly five dollars. While the least expensive neighborhood is South Boston costing $1.45 per pound. South Boston ranks below the national U.S city average which is $1.74. 
 
-The final item surveyed is the cost of ground beef per neighborhood. Again, Charlestown is the most expensive neighborhood with a whopping cost of $9.49 per pound. Ground beef is least expensive in the West End costing $4.99. The West End is below the national average of $8.40 per pound. 
+The final item surveyed is the cost of ground beef per neighborhood. Again, Charlestown is the most expensive neighborhood with a whopping cost of $9.49 per pound. Ground beef is least expensive in the West End costing $4.99. The West End is below the national average of $6.46 per pound. 
 
 The big picture for this data is to see how all Boston grocery stores compare to the national average. Data shows that Boston stores tend to rank higher than the national average on most items. Costing the average consumer 10% or more on their grocery bill.
 
